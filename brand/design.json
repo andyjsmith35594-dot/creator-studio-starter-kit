@@ -1,0 +1,43 @@
+{
+  "brand_name": "YOUR_BRAND_NAME",
+  "studio_name": "Creator Studio",
+  "tagline": "Your one-line channel positioning",
+  "configured": false,
+  "colors": {
+    "background": "#141416",
+    "surface": "#1E1E22",
+    "text": "#FFFFFF",
+    "muted": "#A1A1AA",
+    "primary_accent": "#F59E0B",
+    "secondary_accent": "#38BDF8",
+    "alert_accent": "#EF4444"
+  },
+  "typography": {
+    "display_font": "Montserrat",
+    "body_font": "Inter",
+    "caption_weight": 900
+  },
+  "video_defaults": {
+    "primary_format": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "caption_top_px": 1175,
+    "card_top_px": 1340,
+    "audio_lufs": -16,
+    "audio_true_peak_db": -1.0
+  },
+  "guardrails": {
+    "mandatory_disclaimer_enabled": false,
+    "mandatory_disclaimer_text": "",
+    "claims_gate_enabled": false
+  },
+  "modules": {
+    "studio_app": true,
+    "teleprompter": true,
+    "queue_watcher": true,
+    "study_cards": false,
+    "outlier_pulse": false,
+    "live_prep": false
+  }
+}

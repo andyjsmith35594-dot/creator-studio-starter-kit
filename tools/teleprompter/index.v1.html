@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Black Flag Teleprompter</title>
+  <link rel="stylesheet" href="styles.v1.css" />
+</head>
+<body>
+  <div id="app" class="app mode-notch">
+    <!-- Top Drag Bar (aligned right below the MacBook webcam notch) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="window-dots">
+          <button id="btn-close" class="dot dot-close" title="Close"></button>
+          <button id="btn-minimize" class="dot dot-min" title="Minimize"></button>
+        </div>
+
+        <div class="mode-switch" role="tablist" aria-label="Teleprompter mode">
+          <button id="mode-notch" class="mode-btn active" title="Compact floating bar for QuickTime Player">
+            Notch (QuickTime)
+          </button>
+          <button id="mode-studio" class="mode-btn" title="Built-in MacBook webcam preview & direct MP4 recording">
+            Studio (Webcam)
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <span class="camera-dot" title="Look directly above here at your MacBook camera"></span>
+        <span id="script-name" class="script-name">Untitled Script</span>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-snap" class="icon-btn" title="Snap top-center under MacBook webcam">
+          ⤒ Notch
+        </button>
+        <button id="btn-quicktime" class="icon-btn accent-gold" title="Open QuickTime Player → New Movie Recording">
+          ● QuickTime
+        </button>
+        <button id="btn-iphone" class="icon-btn" title="Open iPhone Teleprompter Companion (QR code over Wi-Fi)">
+          📱 iPhone
+        </button>
+        <div class="dropdown-wrap">
+          <button id="btn-scripts" class="icon-btn" title="Load .md or .txt script">
+            Script ▾
+          </button>
+          <div id="scripts-menu" class="dropdown-menu hidden">
+            <button id="menu-open-file" class="menu-item">Open .md / .txt file…</button>
+            <button id="menu-edit-script" class="menu-item">Edit / Paste Script</button>
+            <div class="menu-divider"></div>
+            <div class="menu-label">Workspace Scripts (videos/)</div>
+            <div id="workspace-scripts-list" class="workspace-list"></div>
+          </div>
+        </div>
+        <button id="btn-pin" class="icon-btn active" title="Always on top (above QuickTime)">
+          Pin
+        </button>
+        <button id="btn-stealth" class="icon-btn" title="Hide teleprompter from screen recordings">
+          Stealth
+        </button>
+        <button id="btn-settings" class="icon-btn" title="Display & hotkey settings">
+          ⚙
+        </button>
+      </div>
+    </header>
+
+    <!-- Teleprompter Viewport (always top-most so eyes lock onto the MacBook webcam) -->
+    <section id="prompter-stage" class="prompter-stage" title="Click or press Space / ⌘⇧Space to Play/Pause">
+      <div class="eyeline-band" aria-hidden="true">
+        <span class="eyeline-arrow left">▶</span>
+        <span class="eyeline-arrow right">◀</span>
+      </div>
+
+      <div id="prompter-scroll" class="prompter-scroll">
+        <div id="prompter-text" class="prompter-text"></div>
+      </div>
+
+      <div id="countdown-overlay" class="countdown-overlay hidden">
+        <span id="countdown-number" class="countdown-number">3</span>
+      </div>
+
+      <div id="drop-overlay" class="drop-overlay hidden">
+        Drop a <strong>.md</strong> or <strong>.txt</strong> script file to load
+      </div>
+
+      <!-- Subtle VoiceTrack Live Status Pill (top-right inside stage) -->
+      <div id="voice-pill" class="voice-pill hidden" aria-live="polite">
+        <span id="voice-dot" class="voice-dot"></span>
+        <span id="voice-status-text" class="voice-status-text">VoiceTrack Ready</span>
+        <span id="voice-heard-text" class="voice-heard-text"></span>
+      </div>
+    </section>
+
+    <!-- Progress Scrubber -->
+    <div id="progress-track" class="progress-track" title="Click to jump anywhere in script">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <!-- Compact Transport & Speed Controls -->
+    <section class="controls-bar">
+      <div class="controls-group">
+        <button id="btn-play" class="primary-btn" title="Start / Pause (Space or ⌘⇧Space)">
+          ▶ Listen
+        </button>
+
+        <div class="scroll-mode-switch" role="tablist" aria-label="Scroll mode">
+          <button id="scroll-mode-voice" class="scroll-mode-btn active" title="VoiceTrack: follows your speech, pauses when you pause, waits on ad-libs (⌘⇧V)">
+            🎙 Voice
+          </button>
+          <button id="scroll-mode-auto" class="scroll-mode-btn" title="Fixed-speed WPM auto scroll (⌘⇧V)">
+            ⏱ Auto
+          </button>
+        </div>
+
+        <button id="btn-reset" class="ghost-btn" title="Reset to top (R or ⌘⇧R)">
+          ↺
+        </button>
+        <button id="btn-edit" class="ghost-btn" title="Edit or paste script">
+          ✎ Edit
+        </button>
+        <span id="time-readout" class="time-readout" title="Remaining / Total estimated read time">
+          0:00 / 0:00
+        </span>
+      </div>
+
+      <div class="controls-group sliders">
+        <label id="wpm-slider-wrap" class="slider-item hidden" title="Scroll speed in Words Per Minute (↑/↓ or ⌘⇧↑/↓)">
+          <span>WPM</span>
+          <input id="slider-wpm" type="range" min="60" max="260" step="5" value="145" />
+          <strong id="val-wpm">145</strong>
+        </label>
+
+        <div id="voice-level-wrap" class="voice-level-wrap" title="Live VoiceTrack mic input level">
+          <span>Mic</span>
+          <div class="voice-mini-meter">
+            <div id="voice-mini-fill" class="voice-mini-fill"></div>
+          </div>
+        </div>
+
+        <label class="slider-item" title="Font size ([ / ])">
+          <span>Size</span>
+          <input id="slider-size" type="range" min="20" max="60" step="2" value="34" />
+          <strong id="val-size">34</strong>
+        </label>
+
+        <label class="slider-item" title="Text column width — narrower keeps eyes centered on the lens">
+          <span>Width</span>
+          <input id="slider-width" type="range" min="45" max="100" step="5" value="75" />
+          <strong id="val-width">75%</strong>
+        </label>
+
+        <label class="slider-item" title="Background opacity">
+          <span>Opacity</span>
+          <input id="slider-opacity" type="range" min="35" max="100" step="5" value="90" />
+          <strong id="val-opacity">90%</strong>
+        </label>
+      </div>
+    </section>
+
+    <!-- Studio Mode: Built-in MacBook Webcam Preview & Recorder -->
+    <section id="studio-panel" class="studio-panel hidden">
+      <div class="studio-toolbar">
+        <div class="studio-devices">
+          <select id="select-camera" class="device-select" title="Select Camera"></select>
+          <select id="select-mic" class="device-select" title="Select Microphone"></select>
+          <div class="mic-meter" title="Live microphone level">
+            <div id="mic-meter-fill" class="mic-meter-fill"></div>
+          </div>
+        </div>
+
+        <div class="studio-actions">
+          <select id="select-guide" class="device-select compact" title="Framing Guide">
+            <option value="shorts">Guide: 9:16 Shorts</option>
+            <option value="thirds">Guide: Rule of Thirds</option>
+            <option value="none">Guide: Off</option>
+          </select>
+
+          <label class="check-pill" title="Mirror preview only (saved video stays normal)">
+            <input id="chk-mirror-cam" type="checkbox" checked />
+            <span>Mirror Preview</span>
+          </label>
+
+          <label class="check-pill" title="Auto-start teleprompter when hitting Record">
+            <input id="chk-sync-scroll" type="checkbox" checked />
+            <span>Sync Scroll</span>
+          </label>
+
+          <button id="btn-record" class="record-btn" title="Start / Stop Recording to 01_raw_footage/">
+            ● Record
+          </button>
+          <span id="rec-timer" class="rec-timer hidden">00:00</span>
+        </div>
+      </div>
+
+      <div class="webcam-wrap">
+        <video id="webcam-video" class="webcam-video mirrored" autoplay playsinline muted></video>
+
+        <!-- 9:16 Shorts Safe-Zone Overlay -->
+        <div id="guide-shorts" class="framing-guide guide-shorts">
+          <div class="shorts-frame">
+            <span class="guide-badge">9:16 SHORTS CROP</span>
+            <div class="chin-line"><span>Caption Safe Line</span></div>
+          </div>
+        </div>
+
+        <!-- Rule of Thirds Overlay -->
+        <div id="guide-thirds" class="framing-guide guide-thirds hidden">
+          <div class="thirds-grid"></div>
+        </div>
+
+        <div id="webcam-status" class="webcam-status hidden">
+          Starting MacBook camera…
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings Popover -->
+    <div id="settings-popover" class="popover hidden">
+      <div class="popover-title">Teleprompter Settings</div>
+
+      <label class="toggle-row">
+        <span>3-2-1 Countdown before start</span>
+        <input id="chk-countdown" type="checkbox" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>Mirror text horizontally (glass rig)</span>
+        <input id="chk-mirror-text" type="checkbox" />
+      </label>
+
+      <label class="toggle-row">
+        <span>Line spacing</span>
+        <select id="select-leading" class="device-select compact">
+          <option value="1.35">Tight (1.35)</option>
+          <option value="1.5" selected>Balanced (1.5)</option>
+          <option value="1.7">Airy (1.7)</option>
+        </select>
+      </label>
+
+      <label class="toggle-row">
+        <span>VoiceTrack model (offline)</span>
+        <select id="select-voice-model" class="device-select compact">
+          <option value="tiny.en" selected>Fast (tiny.en · ~175ms)</option>
+          <option value="small.en">High Accuracy (small.en)</option>
+        </select>
+      </label>
+
+      <label class="toggle-row">
+        <span>Dim spoken words (easier look-ahead)</span>
+        <input id="chk-dim-spoken" type="checkbox" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>Show live heard words</span>
+        <input id="chk-show-heard" type="checkbox" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>Extra breathing room between beats</span>
+        <input id="chk-beat-breaks" type="checkbox" checked />
+      </label>
+
+      <div class="hotkey-box">
+        <div class="hotkey-title">Global Hotkeys (work while QuickTime is focused)</div>
+        <div class="hotkey-row"><span>Listen / Play / Pause</span><kbd>⌘ ⇧ Space</kbd></div>
+        <div class="hotkey-row"><span>Switch Voice / Auto</span><kbd>⌘ ⇧ V</kbd></div>
+        <div class="hotkey-row"><span>Faster / Slower (Auto)</span><kbd>⌘ ⇧ ↑ / ↓</kbd></div>
+        <div class="hotkey-row"><span>Reset to Top</span><kbd>⌘ ⇧ R</kbd></div>
+        <div class="hotkey-row"><span>Show / Hide</span><kbd>⌘ ⇧ H</kbd></div>
+      </div>
+    </div>
+
+    <!-- Script Editor Modal -->
+    <div id="editor-modal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <strong>Script Editor</strong>
+            <span class="modal-hint">Tip: Use <code>[PAUSE]</code> or <code>[B-ROLL]</code> for gold visual cues.</span>
+          </div>
+          <div class="modal-header-actions">
+            <button id="editor-beat-breaks" class="ghost-btn" title="Insert clean line breaks between sentences so you can pause, look away, and ad-lib naturally">
+              + Beat Breaks
+            </button>
+            <button id="editor-open-file" class="ghost-btn">Open File…</button>
+            <button id="editor-close" class="primary-btn">Done</button>
+          </div>
+        </div>
+        <textarea
+          id="script-textarea"
+          class="script-textarea"
+          spellcheck="true"
+          placeholder="Paste or type your script here…"
+        ></textarea>
+        <div class="modal-footer">
+          <span id="editor-word-count">0 words</span>
+          <span id="editor-est-time">Est. 0:00 at 145 WPM</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- iPhone Companion QR Modal -->
+    <div id="iphone-modal" class="modal hidden">
+      <div class="modal-card iphone-modal-card">
+        <div class="modal-header">
+          <div>
+            <strong>iPhone Teleprompter Companion</strong>
+            <span id="iphone-client-status" class="modal-hint">Waiting for iPhone…</span>
+          </div>
+          <div class="modal-header-actions">
+            <button id="iphone-stop" class="ghost-btn">Stop Server</button>
+            <button id="iphone-close" class="primary-btn">Done</button>
+          </div>
+        </div>
+        <div class="iphone-modal-body">
+          <div id="iphone-qr" class="iphone-qr"></div>
+          <div class="iphone-details">
+            <p class="iphone-step">1. Make sure your iPhone is on the <strong>same Wi-Fi</strong> as this Mac.</p>
+            <p class="iphone-step">2. Scan the QR code with your iPhone Camera, or open:</p>
+            <code id="iphone-url" class="iphone-url">Starting server…</code>
+            <p class="iphone-note">
+              First visit in Safari: tap <strong>Show Details → visit this website</strong> (required once for local HTTPS mic &amp; camera access). Tap <strong>Share → Add to Home Screen</strong> for a full-screen app.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+      <span id="toast-msg"></span>
+      <button id="toast-action" class="toast-action hidden">Show in Finder</button>
+    </div>
+  </div>
+
+  <script src="voice_matcher.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

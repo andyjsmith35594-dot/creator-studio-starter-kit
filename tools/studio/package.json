@@ -1,0 +1,12 @@
+{
+  "name": "black-flag-studio",
+  "version": "0.1.0",
+  "description": "Black Flag Studio — Desktop video production hub for Black Flag Performance",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

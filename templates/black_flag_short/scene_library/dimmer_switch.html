@@ -1,0 +1,152 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      color: #F8F8F8;
+      font-family: "Inter", sans-serif;
+    }
+    #ds-stage {
+      position: absolute;
+      inset: 0;
+      background: #181818;
+    }
+    #ds-wrap {
+      position: absolute;
+      inset: 0;
+      padding: 295px 155px 500px 108px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #ds-eyebrow {
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #E0B060;
+      margin-bottom: 14px;
+    }
+    #ds-title {
+      font-family: "Playfair Display", serif;
+      font-weight: 700;
+      font-size: 64px;
+      line-height: 1.06;
+      text-transform: uppercase;
+    }
+    #ds-sub {
+      margin-top: 18px;
+      font-size: 28px;
+      color: #B8BEC8;
+      line-height: 1.35;
+    }
+    #ds-box {
+      background: #202020;
+      border: 1.5px solid #2E323A;
+      border-radius: 24px;
+      padding: 50px 38px;
+    }
+    #ds-scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: 0.04em;
+      color: #9CA3AF;
+      margin-bottom: 24px;
+    }
+    #ds-track {
+      position: relative;
+      height: 28px;
+      border-radius: 999px;
+      background: #2C3038;
+    }
+    #ds-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #88E0F8 0%, #E0B060 100%);
+      transform-origin: left center;
+    }
+    #ds-knob {
+      position: absolute;
+      top: -18px;
+      left: 0;
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      background: #F8F8F8;
+      border: 6px solid #E0B060;
+      box-shadow: 0 0 36px rgba(224, 176, 96, 0.75);
+    }
+    #ds-bottom-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 34px;
+      font-size: 26px;
+      font-weight: 700;
+    }
+    .c-cyan { color: #88E0F8; }
+    .c-gold { color: #E0B060; }
+    #ds-caption {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 36px;
+      text-align: center;
+      color: #E0B060;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+  </style>
+
+  <div id="root" data-composition-id="dimmer_switch" data-width="1080" data-height="1920">
+    <div id="ds-stage">
+    <div id="ds-wrap">
+      <div>
+        <div id="ds-eyebrow">THE MENTAL MODEL</div>
+        <div id="ds-title">A DIMMER SWITCH,<br />NOT ON / OFF</div>
+        <div id="ds-sub">Higher body fat needs less. Leaner lifters benefit from turning it up.</div>
+      </div>
+
+      <div id="ds-box">
+        <div id="ds-scale-labels">
+          <span>MODERATE CUT</span>
+          <span>VERY LEAN CUT</span>
+        </div>
+        <div id="ds-track">
+          <div id="ds-fill"></div>
+          <div id="ds-knob"></div>
+        </div>
+        <div id="ds-bottom-row">
+          <span class="c-cyan">1.9 g/kg</span>
+          <span class="c-gold">3.2 g/kg</span>
+        </div>
+      </div>
+
+      <div id="ds-caption">THE LEANER YOU ARE → TURN IT UP</div>
+    </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Soft cross-dissolve in & back out to face
+    tl.fromTo("#ds-stage", { opacity: 0 }, { opacity: 1, duration: 0.30, ease: "power2.out" }, 0.0);
+    tl.to("#ds-stage", { opacity: 0, duration: 0.36, ease: "power2.in" }, 5.30);
+    tl.fromTo("#ds-eyebrow", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.24 }, 0.1);
+    tl.fromTo("#ds-title", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 0.12);
+    tl.fromTo("#ds-box", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.3);
+    // Start dimmer at 35%, then slide up to 92% on "the further you turn it up" (41.76s - 37.55s = 4.21s)
+    tl.set("#ds-fill", { scaleX: 0.32 }, 0);
+    tl.set("#ds-knob", { x: 180 }, 0);
+    tl.to("#ds-fill", { scaleX: 0.94, duration: 1.05, ease: "power2.inOut" }, 3.85);
+    tl.to("#ds-knob", { x: 640, duration: 1.05, ease: "power2.inOut" }, 3.85);
+    tl.fromTo("#ds-caption", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 3.35);
+    window.__timelines["dimmer_switch"] = tl;
+  </script>
+</template>

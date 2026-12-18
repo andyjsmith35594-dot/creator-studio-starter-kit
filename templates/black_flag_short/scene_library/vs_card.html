@@ -1,0 +1,115 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      font-family: "Inter", sans-serif;
+    }
+    #vs-scrim {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 760px;
+      background: linear-gradient(to top, rgba(16, 16, 18, 0.88) 0%, rgba(16, 16, 18, 0.40) 55%, rgba(16, 16, 18, 0) 100%);
+    }
+    #vs-card {
+      position: absolute;
+      left: 72px;
+      right: 120px;
+      top: 1330px;
+      background: rgba(24, 24, 24, 0.96);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+    }
+    #vs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .vs-col {
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: #1E2024;
+    }
+    .vs-col-myth {
+      border: 1.5px solid rgba(225, 29, 46, 0.4);
+    }
+    .vs-col-truth {
+      border: 1.5px solid rgba(196, 159, 77, 0.55);
+      background: #22201A;
+    }
+    .vs-badge {
+      display: inline-block;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 19px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .vs-badge-myth {
+      background: rgba(225, 29, 46, 0.2);
+      color: #E11D2E;
+    }
+    .vs-badge-truth {
+      background: rgba(196, 159, 77, 0.25);
+      color: #E0B060;
+    }
+    .vs-num {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 44px;
+      line-height: 1.0;
+      margin-bottom: 6px;
+    }
+    .vs-num-myth {
+      color: #D1D5DB;
+    }
+    .vs-num-truth {
+      color: #F8F8F8;
+    }
+    .vs-label {
+      font-size: 20px;
+      font-weight: 600;
+      color: #9CA3AF;
+      line-height: 1.25;
+    }
+  </style>
+
+  <div id="root" data-composition-id="vs_card" data-width="1080" data-height="1920">
+    <div id="vs-scrim"></div>
+    <div id="vs-card">
+      <div id="vs-grid">
+        <div class="vs-col vs-col-myth">
+          <div class="vs-badge vs-badge-myth">Conventional</div>
+          <div class="vs-num vs-num-myth">1.6 <span style="font-size: 24px; color: #9CA3AF;">g/kg</span></div>
+          <div class="vs-label">Plateau assumption</div>
+        </div>
+        <div class="vs-col vs-col-truth">
+          <div class="vs-badge vs-badge-truth">New Evidence</div>
+          <div class="vs-num vs-num-truth">3.2 <span style="font-size: 24px; color: #E0B060;">g/kg</span></div>
+          <div class="vs-label">Linear preservation</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#vs-scrim", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.0);
+    tl.fromTo(
+      "#vs-card",
+      { opacity: 0, y: 36, scale: 0.97 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.34, ease: "power3.out" },
+      0.05
+    );
+    tl.to(["#vs-card", "#vs-scrim"], { opacity: 0, duration: 0.25, ease: "power2.in" }, 4.75);
+    window.__timelines["vs_card"] = tl;
+  </script>
+</template>

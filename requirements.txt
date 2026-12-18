@@ -1,0 +1,11 @@
+faster-whisper
+numpy
+Pillow
+google-api-python-client
+yt-dlp
+google-antigravity
+watchfiles
+python-dotenv
+mcp
+requests
+pydantic

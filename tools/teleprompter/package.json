@@ -1,0 +1,17 @@
+{
+  "name": "bfp-teleprompter",
+  "version": "1.0.0",
+  "description": "Floating macOS Teleprompter for MacBook Webcam & QuickTime Player",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:v1": "BFP_UI=v1 electron ."
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.1"
+  }
+}

@@ -1,0 +1,130 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      font-family: "Inter", sans-serif;
+    }
+    #wc-scrim {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 760px;
+      background: linear-gradient(to top, rgba(16, 16, 18, 0.88) 0%, rgba(16, 16, 18, 0.4) 55%, rgba(16, 16, 18, 0) 100%);
+    }
+    #wc-card {
+      position: absolute;
+      left: 84px;
+      right: 120px;
+      top: 1355px;
+      background: rgba(24, 24, 24, 0.94);
+      border: 1.5px solid rgba(225, 29, 46, 0.6);
+      border-radius: 22px;
+      padding: 26px 28px 26px 28px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+    }
+    #wc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    #wc-eyebrow {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+      color: #E11D2E;
+      text-transform: uppercase;
+    }
+    #wc-cal {
+      font-size: 24px;
+      font-weight: 700;
+      color: #9CA3AF;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    #wc-bar {
+      display: flex;
+      height: 54px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #2A2E36;
+      gap: 4px;
+    }
+    #wc-seg-p {
+      background: #88E0F8;
+      color: #121417;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 54%;
+      transform-origin: left center;
+    }
+    #wc-seg-cf {
+      background: #363B45;
+      color: #E0B060;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 21px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+    }
+    #wc-foot {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #2E323A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #wc-foot-lbl {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      color: #E0B060;
+      text-transform: uppercase;
+    }
+    #wc-foot-sub {
+      font-size: 20px;
+      color: #9CA3AF;
+    }
+  </style>
+
+  <div id="root" data-composition-id="warning_card" data-width="1080" data-height="1920">
+    <div id="wc-scrim"></div>
+    <div id="wc-card">
+      <div id="wc-top">
+        <div id="wc-eyebrow">ONE WARNING</div>
+        <div id="wc-cal">SAME CALORIE BUDGET</div>
+      </div>
+      <div id="wc-bar">
+        <div id="wc-seg-p">MORE PROTEIN ↑</div>
+        <div id="wc-seg-cf">LESS CARBS &amp; FAT ↓</div>
+      </div>
+      <div id="wc-foot">
+        <div id="wc-foot-lbl">EXPLORATORY FINDINGS</div>
+        <div id="wc-foot-sub">Refalo et al., 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#wc-scrim", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.0);
+    tl.fromTo("#wc-card", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 0.05);
+    // Highlight macro tradeoff on "means less carbs and less fat" (45.92s - 43.45s = 2.47s)
+    tl.fromTo("#wc-bar", { opacity: 0.35, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.32, ease: "power2.out" }, 2.4);
+    // "exploratory" hits at 50.46s - 43.45s = 7.01s (reveal slightly early on "authors call their own findings" at 5.3s)
+    tl.fromTo("#wc-foot", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 5.3);
+    window.__timelines["warning_card"] = tl;
+  </script>
+</template>

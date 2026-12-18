@@ -1,0 +1,154 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      color: #F8F8F8;
+      font-family: "Inter", sans-serif;
+    }
+    #t1-stage {
+      position: absolute;
+      inset: 0;
+      background: #181818;
+    }
+    #t1-wrap {
+      position: absolute;
+      inset: 0;
+      padding: 295px 155px 500px 108px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #t1-eyebrow {
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #E0B060;
+      margin-bottom: 14px;
+    }
+    #t1-title {
+      font-family: "Playfair Display", serif;
+      font-weight: 700;
+      font-size: 68px;
+      line-height: 1.06;
+      text-transform: uppercase;
+    }
+    #t1-stack {
+      display: flex;
+      gap: 28px;
+      align-items: stretch;
+      margin-top: 40px;
+    }
+    #t1-rail {
+      width: 4px;
+      background: linear-gradient(to bottom, #88E0F8, rgba(136, 224, 248, 0.15));
+      border-radius: 99px;
+    }
+    #t1-card {
+      flex: 1;
+      background: radial-gradient(circle at 85% 50%, rgba(136, 224, 248, 0.14), #202020 62%);
+      border: 2px solid #88E0F8;
+      border-radius: 22px;
+      padding: 44px 40px;
+    }
+    .tier-k {
+      font-family: "Inter", sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #88E0F8;
+    }
+    .tier-h {
+      font-family: "Playfair Display", serif;
+      font-weight: 700;
+      font-size: 56px;
+      margin-top: 10px;
+      text-transform: uppercase;
+    }
+    #t1-num-row {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      margin-top: 28px;
+    }
+    #t1-num {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 112px;
+      line-height: 1;
+      color: #88E0F8;
+    }
+    #t1-unit {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 36px;
+      color: #F8F8F8;
+    }
+    #t1-bar-bg {
+      margin-top: 30px;
+      height: 18px;
+      border-radius: 99px;
+      background: #2C3038;
+      overflow: hidden;
+    }
+    #t1-bar-fill {
+      width: 59%;
+      height: 100%;
+      border-radius: 99px;
+      background: #88E0F8;
+      transform-origin: left center;
+    }
+    #t1-note {
+      margin-top: 20px;
+      font-size: 26px;
+      color: #B8BEC8;
+    }
+    #t1-cite {
+      font-size: 20px;
+      color: #88909C;
+    }
+  </style>
+
+  <div id="root" data-composition-id="tier_one" data-width="1080" data-height="1920">
+    <div id="t1-stage">
+    <div id="t1-wrap">
+      <div>
+        <div id="t1-eyebrow">PROTEIN ON A CUT · TARGETS</div>
+        <div id="t1-title">WHERE TO START</div>
+        <div id="t1-stack">
+          <div id="t1-rail"></div>
+          <div id="t1-card">
+            <div class="tier-k">BASELINE TARGET</div>
+            <div class="tier-h">MOST DIETERS</div>
+            <div id="t1-num-row">
+              <div id="t1-num">1.9</div>
+              <div id="t1-unit">g / kg</div>
+            </div>
+            <div id="t1-bar-bg"><div id="t1-bar-fill"></div></div>
+            <div id="t1-note">Per kilogram of body weight (~0.86 g / lb)</div>
+          </div>
+        </div>
+      </div>
+      <div id="t1-cite">Refalo, Trexler &amp; Helms · Strength &amp; Conditioning Journal · 2026</div>
+    </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Soft cross-dissolve in & back to face
+    tl.fromTo("#t1-stage", { opacity: 0 }, { opacity: 1, duration: 0.30, ease: "power2.out" }, 0.0);
+    tl.to("#t1-stage", { opacity: 0, duration: 0.32, ease: "power2.in" }, 4.94);
+    tl.fromTo("#t1-eyebrow", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.24 }, 0.1);
+    tl.fromTo("#t1-title", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.12);
+    tl.fromTo("#t1-card", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 0.3);
+    // "1.9 grams per kilogram" hits at 26.02s - 23.95s = 2.07s
+    tl.fromTo("#t1-num-row", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.32, ease: "back.out(1.6)" }, 1.98);
+    tl.fromTo("#t1-bar-fill", { scaleX: 0 }, { scaleX: 1, duration: 0.65, ease: "power3.out" }, 2.05);
+    tl.fromTo("#t1-note", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 2.45);
+    window.__timelines["tier_one"] = tl;
+  </script>
+</template>

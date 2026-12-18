@@ -1,0 +1,23 @@
+# Secrets & local state
+.env
+tools/.env
+*.db
+tools/agent_backend/sdk_sessions/
+tools/teleprompter/.certs/
+tools/studio/studio_config.json
+
+# Dependencies & OS
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Heavy media (keep local)
+01_raw_footage/*
+!01_raw_footage/.gitkeep
+01b_ready_to_edit/*
+!01b_ready_to_edit/.gitkeep
+05_exports/*
+!05_exports/.gitkeep
+videos/*
+!videos/.gitkeep

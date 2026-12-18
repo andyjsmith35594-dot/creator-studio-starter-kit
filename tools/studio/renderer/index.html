@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data: file:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src http://127.0.0.1:* http://localhost:*;"
+  />
+  <title>Black Flag Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-drag-strip" aria-hidden="true"></div>
+
+      <header class="brand-header">
+        <div class="brand-logo-wrap">
+          <img id="brandLogo" class="brand-logo" alt="Black Flag Performance" />
+        </div>
+        <div class="brand-title-group">
+          <div class="brand-name-row">
+            <span class="brand-name">BLACK FLAG STUDIO</span>
+          </div>
+          <span class="brand-sub">Editorial Production Hub</span>
+        </div>
+        <button
+          id="btnCollapseSidebar"
+          class="btn-sidebar-toggle"
+          type="button"
+          title="Collapse sidebar (⌘\)"
+          aria-label="Collapse sidebar"
+        >
+          ◧
+        </button>
+      </header>
+
+      <div class="sidebar-actions">
+        <button id="btnNewVideo" class="btn btn-gold btn-full" type="button" title="New Video (⌘N)">
+          <span class="btn-plus">+</span> New Video
+        </button>
+        <button id="btnBrandVault" class="btn btn-ghost btn-full btn-vault-nav" type="button">
+          <span class="vault-icon">⚑</span> Brand Vault
+        </button>
+        <button id="btnIdeasLive" class="btn btn-ghost btn-full btn-vault-nav" type="button">
+          <span class="vault-icon">⚡</span> Ideas &amp; Live
+        </button>
+
+        <div class="search-wrap">
+          <input
+            id="projectSearch"
+            class="search-input"
+            type="search"
+            placeholder="Filter projects… (⌘K)"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+        <div class="sidebar-stage-filter" role="group" aria-label="Filter projects by stage">
+          <button class="stage-filter-btn active" type="button" data-stage-filter="all">All</button>
+          <button class="stage-filter-btn" type="button" data-stage-filter="script">Scripts</button>
+          <button class="stage-filter-btn" type="button" data-stage-filter="edit">In Edit</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section-label">
+        <span>Projects</span>
+        <span id="projectCount" class="count-pill">0</span>
+      </div>
+
+      <nav id="projectList" class="project-list" aria-label="Video projects"></nav>
+
+      <!-- Docked Queue Watcher Footer -->
+      <div class="watcher-card watcher-footer">
+        <button
+          id="btnWatcherToggle"
+          class="watcher-toggle-btn"
+          type="button"
+          title="Start or stop tools/watch_edit_queue.py drop-folder watcher"
+        >
+          <span id="watcherStatusDot" class="watcher-dot"></span>
+          <span id="watcherToggleLabel">Queue Watcher: OFF</span>
+        </button>
+        <div class="watcher-links-row">
+          <span class="watcher-links-label">Drop Folders:</span>
+          <button
+            id="btnRevealShortsQueue"
+            class="watcher-link-btn"
+            type="button"
+            title="Reveal 01b_ready_to_edit/shorts in Finder"
+          >
+            Shorts
+          </button>
+          <span class="watcher-link-sep">·</span>
+          <button
+            id="btnRevealLongformQueue"
+            class="watcher-link-btn"
+            type="button"
+            title="Reveal 01b_ready_to_edit/longform in Finder"
+          >
+            Long-Form
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <div class="workspace-drag-strip">
+        <button
+          id="btnExpandSidebar"
+          class="btn-sidebar-expand hidden"
+          type="button"
+          title="Show sidebar (⌘\)"
+          aria-label="Show sidebar"
+        >
+          ◧ Projects
+        </button>
+      </div>
+
+      <!-- View A: New Video -->
+      <section id="viewNewVideo" class="view-pane">
+        <div class="new-video-container">
+          <div class="view-heading">
+            <span id="newVideoEyebrow" class="eyebrow">NEW SHORT PIPELINE</span>
+            <h1>Create Video Project</h1>
+            <p id="newVideoSubtitle" class="subtitle">
+              Drop your talking-head A-roll and supporting assets to scaffold a 9:16 HyperFrames project,
+              normalize audio to -16 LUFS, and auto-generate captions.
+            </p>
+          </div>
+
+          <div class="form-card">
+            <!-- Creation Mode Toggle -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label">Workflow Mode</label>
+                <span id="createModeHint" class="field-hint">Footage-first timeline scaffold</span>
+              </div>
+              <div class="segmented-toggle" role="group" aria-label="Project creation mode">
+                <button
+                  id="btnModeFootage"
+                  class="seg-btn seg-mode active"
+                  type="button"
+                  data-mode="footage"
+                >
+                  Upload Footage · Ready to Edit
+                </button>
+                <button
+                  id="btnModeScript"
+                  class="seg-btn seg-mode"
+                  type="button"
+                  data-mode="script"
+                >
+                  Script First · Pre-Production
+                </button>
+              </div>
+            </div>
+
+            <!-- Outlier Reference Summary Card (auto-populated from Ideas & Live) -->
+            <div id="createReferenceCard" class="ref-summary-card hidden">
+              <div class="ref-summary-top">
+                <div class="ref-summary-badges">
+                  <span class="file-badge badge-gold">OUTLIER REFERENCE</span>
+                  <span id="createRefScore" class="outlier-score-pill is-gold"></span>
+                  <span id="createRefChannel" class="ref-summary-channel"></span>
+                  <span id="createRefArchetype" class="hook-tag hook-tag-pattern hidden"></span>
+                </div>
+                <button id="btnClearReference" class="btn btn-ghost btn-xs" type="button" title="Remove outlier reference">
+                  ✕ Clear
+                </button>
+              </div>
+              <div id="createRefHook" class="ref-summary-hook hidden"></div>
+            </div>
+
+            <!-- Aspect Ratio -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label">Aspect Ratio</label>
+                <span id="aspectFormatHint" class="field-hint">Vertical Short (Shorts / Reels)</span>
+              </div>
+              <div class="segmented-toggle" role="group" aria-label="Video aspect ratio">
+                <button
+                  id="btnAspect916"
+                  class="seg-btn seg-aspect active"
+                  type="button"
+                  data-aspect="9:16"
+                >
+                  9:16 Short · 1080×1920
+                </button>
+                <button
+                  id="btnAspect169"
+                  class="seg-btn seg-aspect"
+                  type="button"
+                  data-aspect="16:9"
+                >
+                  16:9 Long-Form · 1920×1080
+                </button>
+              </div>
+            </div>
+
+            <!-- Project Name -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="inputProjectName">Project Name</label>
+                <span class="slug-preview" id="slugPreview">videos/&lt;slug&gt;</span>
+              </div>
+              <input
+                id="inputProjectName"
+                class="text-input"
+                type="text"
+                placeholder="e.g. Creatine Timing Myth"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </div>
+
+            <!-- A-Roll Dropzone -->
+            <div id="fieldGroupFootage" class="field-group">
+              <div class="field-label-row">
+                <label class="field-label">A-Roll Footage <span class="req-tag">Required</span></label>
+                <span id="footageFormatHint" class="field-hint">MP4, MOV, M4V — center-cropped to 1080×1920 @ 30fps</span>
+              </div>
+              <div
+                id="dropFootage"
+                class="dropzone dropzone-primary"
+                tabindex="0"
+                role="button"
+                aria-label="Select or drop A-roll footage"
+              >
+                <div class="dropzone-empty" id="footageEmpty">
+                  <div class="drop-icon">▶</div>
+                  <div class="drop-title">Drop A-roll video here or click to browse</div>
+                  <div class="drop-sub">Talking-head source clip</div>
+                </div>
+                <div class="dropzone-filled hidden" id="footageFilled">
+                  <div class="file-chip-main">
+                    <span class="file-badge badge-cyan">A-ROLL</span>
+                    <span class="file-name" id="footageFileName"></span>
+                  </div>
+                  <button id="btnClearFootage" class="btn-icon-clear" type="button" title="Remove A-roll">✕</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2-Column Optional Media Row -->
+            <div id="createMediaGrid" class="two-col-grid">
+              <!-- Separate Mic Audio -->
+              <div id="fieldGroupAudio" class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label">Separate Mic Audio <span class="opt-tag">Optional</span></label>
+                </div>
+                <div
+                  id="dropAudio"
+                  class="dropzone dropzone-compact"
+                  tabindex="0"
+                  role="button"
+                  aria-label="Select or drop separate mic audio"
+                >
+                  <div class="dropzone-empty" id="audioEmpty">
+                    <div class="drop-title-sm">Drop audio or click</div>
+                    <div class="drop-sub">WAV / MP3 / M4A → audio/external_mic</div>
+                  </div>
+                  <div class="dropzone-filled hidden" id="audioFilled">
+                    <div class="file-chip-main">
+                      <span class="file-badge badge-gold">MIC</span>
+                      <span class="file-name" id="audioFileName"></span>
+                    </div>
+                    <button id="btnClearAudio" class="btn-icon-clear" type="button" title="Remove audio">✕</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- B-Roll & Video Assets -->
+              <div id="fieldGroupAssets" class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label">B-Roll &amp; Study PDFs <span class="opt-tag">Optional</span></label>
+                </div>
+                <div
+                  id="dropAssets"
+                  class="dropzone dropzone-compact"
+                  tabindex="0"
+                  role="button"
+                  aria-label="Select or drop B-roll and video assets"
+                >
+                  <div class="dropzone-empty" id="assetsEmpty">
+                    <div class="drop-title-sm">Drop multi-file assets or click</div>
+                    <div class="drop-sub">Clips, PDFs, PNGs → assets_inbox/</div>
+                  </div>
+                  <div class="assets-filled hidden" id="assetsFilled">
+                    <div class="assets-header-row">
+                      <span class="file-badge badge-cyan" id="assetsCountBadge">0 FILES</span>
+                      <span class="assets-add-hint">+ Drop or click to add more</span>
+                    </div>
+                    <ul id="assetsList" class="assets-chip-list"></ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 1-Line Edit Goal -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="inputEditGoal">1-Line Edit Goal</label>
+                <span class="field-hint">Saved to studio.json &amp; EDIT_NOTES.md</span>
+              </div>
+              <input
+                id="inputEditGoal"
+                class="text-input"
+                type="text"
+                placeholder="e.g. Fast-paced myth-busting Short, punch in on the 3 key stats"
+                autocomplete="off"
+              />
+            </div>
+
+            <!-- Pipeline Options + Submit -->
+            <div class="form-footer">
+              <div id="createOptionsRow" class="options-row">
+                <label class="checkbox-label">
+                  <input id="chkTranscribe" type="checkbox" checked />
+                  <span>Auto-transcribe &amp; generate captions</span>
+                </label>
+                <label class="checkbox-label">
+                  <input id="chkOutro" type="checkbox" checked />
+                  <span>Include 5.5s Like &amp; Subscribe outro</span>
+                </label>
+              </div>
+
+              <button id="btnCreateProject" class="btn btn-gold btn-lg" type="button" disabled>
+                Create Project
+              </button>
+            </div>
+
+            <div id="formErrorBanner" class="error-banner hidden" role="alert"></div>
+          </div>
+
+          <!-- Live Pipeline Output -->
+          <div id="pipelineConsoleCard" class="console-card hidden">
+            <div class="console-header">
+              <div class="console-status-left">
+                <span id="pipelineStatusDot" class="status-dot dot-running"></span>
+                <span id="pipelineStatusText" class="console-status-text">Running pipeline...</span>
+              </div>
+              <div class="console-actions">
+                <button id="btnOpenCreatedProject" class="btn btn-cyan btn-sm hidden" type="button">
+                  Open Project →
+                </button>
+              </div>
+            </div>
+            <pre id="pipelineLogOutput" class="console-log"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- View B: Project Detail -->
+      <section id="viewProjectDetail" class="view-pane hidden">
+        <div class="detail-container">
+          <header class="detail-header">
+            <div class="detail-title-block">
+              <div class="detail-eyebrow-row">
+                <span class="eyebrow">VIDEO PROJECT</span>
+                <span id="detailPathMono" class="mono-path"></span>
+              </div>
+              <h1 id="detailSlugTitle"></h1>
+              <div id="detailBadges" class="badge-row"></div>
+            </div>
+
+            <div class="detail-actions">
+              <button id="btnGateStatusPill" class="btn btn-ghost btn-gate-pill hidden" type="button" title="Claims & Conflicts Gate status">
+                Gate
+              </button>
+              <button id="btnCheckProject" class="btn btn-ghost btn-sm" type="button" title="Run hyperframes check .">
+                Check
+              </button>
+              <button id="btnRenderProject" class="btn btn-gold" type="button">
+                Render MP4
+              </button>
+              <button id="btnRevealProject" class="btn btn-ghost btn-sm" type="button" title="Reveal project folder in Finder">Finder</button>
+              <button id="btnRefreshProject" class="btn btn-ghost btn-sm" type="button" title="Refresh project files">↻</button>
+            </div>
+          </header>
+
+          <!-- Split / Stacked Workspace Grid -->
+          <div id="detailSplitLayout" class="detail-split-layout is-split">
+          <!-- Embedded Live HyperFrames Preview Stage -->
+          <section id="previewStageCard" class="preview-stage-card">
+            <div class="preview-stage-bar">
+              <div class="preview-stage-meta">
+                <span id="previewCardLabel" class="card-label">PREVIEW</span>
+                <span id="previewUrlTag" class="mono-dim">Stopped</span>
+                <span id="previewPlayheadPill" class="playhead-pill hidden" title="Live playhead timestamp">0:00.0</span>
+              </div>
+              <div class="preview-stage-controls">
+                <div id="previewLiveGroup" class="preview-live-group hidden">
+                  <span class="live-pill">
+                    <span class="live-dot"></span>
+                    LIVE
+                  </span>
+                  <button id="btnReloadPreview" class="btn btn-cyan btn-xs" type="button" title="Reload preview frame">
+                    Reload
+                  </button>
+                  <button id="btnOpenBrowser" class="btn btn-ghost btn-xs" type="button" title="Open preview in default browser">
+                    ↗
+                  </button>
+                  <button id="btnStopPreview" class="btn btn-ghost btn-xs" type="button" title="Stop preview server">
+                    Stop
+                  </button>
+                </div>
+                <button id="btnStartPreview" class="btn btn-cyan btn-xs" type="button">
+                  Start Preview
+                </button>
+                <button
+                  id="btnToggleSplitView"
+                  class="btn btn-ghost btn-xs"
+                  type="button"
+                  title="Toggle Split View (9:16) vs Stacked View (16:9)"
+                >
+                  Stacked
+                </button>
+              </div>
+            </div>
+
+            <div id="previewViewport" class="preview-viewport">
+              <iframe
+                id="previewIframe"
+                class="preview-iframe hidden"
+                title="HyperFrames Live Preview"
+              ></iframe>
+
+              <div id="previewEmptyOverlay" class="preview-overlay">
+                <div class="preview-overlay-inner">
+                  <div class="preview-play-emblem">▶</div>
+                  <div class="preview-overlay-title">Live HyperFrames Preview</div>
+                  <p class="preview-overlay-sub">
+                    Launch the local Studio server to scrub the timeline, inspect overlays, and audition audio.
+                  </p>
+                  <button id="btnLaunchPreviewCenter" class="btn btn-cyan btn-lg" type="button">
+                    Launch Live Preview
+                  </button>
+                </div>
+              </div>
+
+              <div id="previewLoadingOverlay" class="preview-overlay hidden">
+                <div class="preview-overlay-inner">
+                  <div class="studio-spinner" aria-hidden="true"></div>
+                  <div class="preview-overlay-title">Starting HyperFrames preview…</div>
+                  <p id="previewLoadingSub" class="preview-overlay-sub mono-dim">
+                    Allocating local port and booting composition server
+                  </p>
+                </div>
+              </div>
+
+              <div id="previewErrorOverlay" class="preview-overlay hidden">
+                <div class="preview-overlay-inner">
+                  <div class="preview-error-badge">PREVIEW ERROR</div>
+                  <div id="previewErrorMessage" class="preview-overlay-sub"></div>
+                  <button id="btnRetryPreview" class="btn btn-cyan" type="button">Retry Launch</button>
+                </div>
+              </div>
+
+              <div id="previewMissingOverlay" class="preview-overlay hidden">
+                <div class="preview-overlay-inner">
+                  <div class="preview-overlay-title">No HyperFrames Composition</div>
+                  <p class="preview-overlay-sub">
+                    <code>project/index.html</code> was not found in this video folder.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pre-Production: Attach A-Roll Footage Card -->
+            <div id="attachFootagePanel" class="attach-footage-panel hidden">
+              <div class="attach-footage-header">
+                <span class="eyebrow">PRE-PRODUCTION</span>
+                <h2 class="attach-footage-title">Attach A-Roll Footage</h2>
+                <p class="attach-footage-sub">
+                  Ready to edit? Drop your filmed talking-head A-roll to scaffold the HyperFrames timeline while preserving your <code>SCRIPT.md</code> and inbox assets.
+                </p>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label">Aspect Ratio</label>
+                </div>
+                <div class="segmented-toggle" role="group" aria-label="Attach footage aspect ratio">
+                  <button id="btnAttachAspect916" class="seg-btn seg-aspect active" type="button" data-aspect="9:16">
+                    9:16 Short
+                  </button>
+                  <button id="btnAttachAspect169" class="seg-btn seg-aspect" type="button" data-aspect="16:9">
+                    16:9 Long-Form
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label">A-Roll Footage <span class="req-tag">Required</span></label>
+                </div>
+                <div
+                  id="attachDropFootage"
+                  class="dropzone dropzone-compact"
+                  tabindex="0"
+                  role="button"
+                  aria-label="Select or drop A-roll footage"
+                >
+                  <div class="dropzone-empty" id="attachFootageEmpty">
+                    <div class="drop-title-sm">Drop A-roll video or click to pick</div>
+                    <div class="drop-sub">MP4, MOV, M4V</div>
+                  </div>
+                  <div class="dropzone-filled hidden" id="attachFootageFilled">
+                    <div class="file-chip-main">
+                      <span class="file-badge badge-cyan">A-ROLL</span>
+                      <span class="file-name" id="attachFootageFileName"></span>
+                    </div>
+                    <button id="btnClearAttachFootage" class="btn-icon-clear" type="button" title="Remove A-roll">✕</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label">Separate Mic Audio <span class="opt-tag">Optional</span></label>
+                </div>
+                <div
+                  id="attachDropAudio"
+                  class="dropzone dropzone-compact"
+                  tabindex="0"
+                  role="button"
+                  aria-label="Select or drop separate mic audio"
+                >
+                  <div class="dropzone-empty" id="attachAudioEmpty">
+                    <div class="drop-title-sm">Drop separate mic audio or click</div>
+                    <div class="drop-sub">WAV / MP3 / M4A → audio/external_mic</div>
+                  </div>
+                  <div class="dropzone-filled hidden" id="attachAudioFilled">
+                    <div class="file-chip-main">
+                      <span class="file-badge badge-gold">MIC</span>
+                      <span class="file-name" id="attachAudioFileName"></span>
+                    </div>
+                    <button id="btnClearAttachAudio" class="btn-icon-clear" type="button" title="Remove audio">✕</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="attach-options-list">
+                <label class="checkbox-label">
+                  <input id="chkAttachTranscribe" type="checkbox" checked />
+                  <span>Auto-transcribe &amp; captions</span>
+                </label>
+                <label class="checkbox-label">
+                  <input id="chkAttachOutro" type="checkbox" checked />
+                  <span>Include 5.5s outro</span>
+                </label>
+                <label class="checkbox-label">
+                  <input id="chkAttachTighten" type="checkbox" />
+                  <span>Tighten pauses</span>
+                </label>
+              </div>
+
+              <button id="btnAttachBuildTimeline" class="btn btn-gold btn-full" type="button" disabled>
+                Build Video Timeline
+              </button>
+
+              <div id="attachErrorBanner" class="error-banner hidden" role="alert"></div>
+
+              <div id="attachConsoleCard" class="console-card attach-console-card hidden">
+                <div class="console-header">
+                  <div class="console-status-left">
+                    <span id="attachStatusDot" class="status-dot dot-running"></span>
+                    <span id="attachStatusText" class="console-status-text">Building timeline…</span>
+                  </div>
+                </div>
+                <pre id="attachLogOutput" class="console-log attach-console-log"></pre>
+              </div>
+            </div>
+          </section>
+
+          <div class="detail-work-col">
+          <!-- Render & Check Console Panel -->
+          <section id="renderConsoleCard" class="console-card render-console-card hidden">
+            <div class="console-header">
+              <div class="console-status-left">
+                <span id="renderStatusDot" class="status-dot dot-running"></span>
+                <span id="renderStatusText" class="console-status-text">Ready</span>
+                <span id="renderProgressPct" class="progress-pct hidden">0%</span>
+              </div>
+              <div class="console-actions">
+                <button id="btnCancelRenderInline" class="btn btn-red btn-xs hidden" type="button">
+                  Cancel Render
+                </button>
+                <button id="btnToggleRenderConsole" class="btn btn-ghost btn-xs" type="button">
+                  Collapse
+                </button>
+                <button id="btnCloseRenderConsole" class="btn btn-ghost btn-xs" type="button" title="Dismiss console">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div id="renderProgressTrack" class="progress-track hidden">
+              <div id="renderProgressBar" class="progress-bar progress-indeterminate"></div>
+            </div>
+
+            <div id="renderSuccessBanner" class="render-success-banner hidden">
+              <div class="render-success-info">
+                <span class="file-badge badge-green">RENDERED</span>
+                <span id="renderSuccessFilename" class="file-name"></span>
+              </div>
+              <div class="render-success-actions">
+                <button id="btnPlayRenderedMp4" class="btn btn-gold btn-xs" type="button">Play MP4 ▶</button>
+                <button id="btnRevealRenderedMp4" class="btn btn-ghost btn-xs" type="button">Reveal in Finder</button>
+              </div>
+            </div>
+
+            <pre id="renderLogOutput" class="console-log render-console-log"></pre>
+          </section>
+
+          <!-- Persistent Antigravity Handoff Banner -->
+          <section
+            id="handoffBanner"
+            class="handoff-banner is-waiting hidden"
+            role="status"
+            aria-live="polite"
+            tabindex="-1"
+          >
+            <div class="handoff-banner-main">
+              <div class="handoff-banner-header">
+                <span id="handoffBannerDot" class="status-dot dot-warn"></span>
+                <span id="handoffBannerTitle" class="handoff-banner-title">
+                  Antigravity Handoff Ready — Paste (⌘V) in Antigravity
+                </span>
+                <span id="handoffBannerVersion" class="handoff-version-pill">V2</span>
+              </div>
+              <div id="handoffBannerSteps" class="handoff-steps">
+                <span class="handoff-step is-done">1. ✓ Brief copied</span>
+                <span class="handoff-step-sep">·</span>
+                <span class="handoff-step is-active">2. Paste (⌘V) in Antigravity</span>
+                <span class="handoff-step-sep">·</span>
+                <span class="handoff-step is-pending">3. ⏳ Waiting for edits…</span>
+              </div>
+              <div id="handoffBannerSubtitle" class="handoff-banner-sub hidden">
+                Your project files updated. Ready to render the next version.
+              </div>
+            </div>
+            <div class="handoff-banner-actions">
+              <button id="btnHandoffOpenApp" class="btn btn-gold btn-sm" type="button">Open Antigravity</button>
+              <button id="btnHandoffCopyAgain" class="btn btn-ghost btn-sm" type="button">Copy Brief Again</button>
+              <button id="btnHandoffCheckNow" class="btn btn-cyan btn-sm" type="button">Check Now</button>
+              <button id="btnHandoffRenderNext" class="btn btn-gold btn-sm hidden" type="button">Render Next Version</button>
+              <button
+                id="btnHandoffDismiss"
+                class="btn btn-ghost btn-xs handoff-dismiss-btn"
+                type="button"
+                title="Dismiss"
+                aria-label="Dismiss handoff banner"
+              >
+                ×
+              </button>
+            </div>
+          </section>
+
+          <!-- Stage 3: 3-Tab Workspace Bar -->
+          <div class="workspace-tabs" role="tablist" aria-label="Project workspace sections">
+            <button
+              id="tabOverview"
+              class="workspace-tab active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-tab="overview"
+            >
+              Overview
+            </button>
+            <button
+              id="tabScript"
+              class="workspace-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-tab="script"
+            >
+              Script
+            </button>
+            <button
+              id="tabPinNotes"
+              class="workspace-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-tab="pins"
+            >
+              <span>Pin Notes</span>
+              <span id="pinTabBadge" class="tab-count-badge hidden">0</span>
+            </button>
+            <button
+              id="tabCaptions"
+              class="workspace-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-tab="captions"
+            >
+              Captions
+            </button>
+            <button
+              id="tabAgentGate"
+              class="workspace-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-tab="agent"
+            >
+              AI Studio
+            </button>
+            <button
+              id="tabClaimsGate"
+              class="workspace-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-tab="gate"
+            >
+              <span>Claims Gate</span>
+              <span id="gateTabBadge" class="tab-count-badge hidden">!</span>
+            </button>
+          </div>
+
+          <!-- Tab Panel 1: Overview -->
+          <div id="panelOverview" class="tab-panel">
+            <!-- Compact Info Grid -->
+            <div class="info-grid">
+              <!-- Edit Goal Card -->
+              <div id="cardEditGoal" class="info-card info-card-wide hidden">
+                <div class="card-label">EDIT GOAL</div>
+                <p id="detailEditGoal" class="edit-goal-text"></p>
+              </div>
+
+              <!-- Scenes Card -->
+              <div class="info-card">
+                <div class="card-header-row">
+                  <span class="card-label">SCENES <span class="mono-dim">(project/compositions/)</span></span>
+                  <span id="scenesCount" class="count-pill">0</span>
+                </div>
+                <div id="detailScenes" class="scene-list-grid"></div>
+              </div>
+
+              <!-- Renders Card -->
+              <div class="info-card">
+                <div class="card-header-row">
+                  <span class="card-label">RENDERS <span class="mono-dim">(renders/)</span></span>
+                  <button id="btnRevealRenders" class="btn btn-xs btn-ghost" type="button">Reveal</button>
+                </div>
+                <ul id="detailRenders" class="file-list"></ul>
+              </div>
+
+              <!-- Assets Inbox Card (only shown when non-empty) -->
+              <div id="cardInboxAssets" class="info-card info-card-wide hidden">
+                <div class="card-header-row">
+                  <span class="card-label">ASSETS INBOX <span class="mono-dim">(assets_inbox/)</span></span>
+                  <button id="btnRevealInbox" class="btn btn-xs btn-ghost" type="button">Reveal</button>
+                </div>
+                <ul id="detailInboxAssets" class="file-list file-list-inline"></ul>
+              </div>
+            </div>
+
+            <!-- External Mic Audio Sync Card (surfaced in Overview for day-1 access) -->
+            <section class="info-card stage4-card audio-sync-overview-card">
+              <div class="card-header-row">
+                <div>
+                  <span class="card-label">EXTERNAL MIC AUDIO SYNC</span>
+                  <span class="notes-sub">FFT cross-correlation + -16 LUFS loudnorm</span>
+                </div>
+                <span id="audioSyncBadge" class="gate-badge gate-neutral">NOT ATTACHED</span>
+              </div>
+
+              <div class="audio-sync-overview-row">
+                <div id="audioSyncInfoBox" class="audio-sync-info-box">
+                  <div id="audioSyncFileText" class="audio-sync-file">No external_mic.* file in audio/</div>
+                  <div id="audioSyncMetaText" class="audio-sync-meta mono-dim"></div>
+                </div>
+                <div class="audio-sync-overview-controls">
+                  <label class="checkbox-label audio-retranscribe-label">
+                    <input id="chkSyncRetranscribe" type="checkbox" />
+                    <span>Re-transcribe &amp; regenerate captions after sync</span>
+                  </label>
+                  <div class="audio-sync-actions">
+                    <button id="btnAttachMicFile" class="btn btn-ghost btn-sm" type="button">
+                      Attach Mic File…
+                    </button>
+                    <button id="btnSyncAudio" class="btn btn-cyan btn-sm" type="button" disabled>
+                      Sync External Mic
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div id="audioSyncErrorBanner" class="error-banner hidden" role="alert"></div>
+            </section>
+
+            <!-- EDIT_NOTES.md Quick Editor -->
+            <div class="notes-card">
+              <div class="notes-header">
+                <div>
+                  <span class="card-label">EDIT_NOTES.MD</span>
+                  <span class="notes-sub">Claims audit, beat plan &amp; checklist</span>
+                </div>
+                <div class="notes-actions">
+                  <span id="notesSavedFeedback" class="saved-feedback hidden">Saved ✓</span>
+                  <button id="btnSaveNotes" class="btn btn-gold btn-sm" type="button">Save Notes</button>
+                </div>
+              </div>
+              <textarea
+                id="editNotesTextarea"
+                class="notes-textarea"
+                spellcheck="false"
+                placeholder="No EDIT_NOTES.md found yet. Save to create one."
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Tab Panel 1b: Script (Pre-Production & Teleprompter) -->
+          <div id="panelScript" class="tab-panel hidden">
+            <div id="scriptRefBanner" class="script-ref-banner hidden">
+              <div class="script-ref-main">
+                <div class="script-ref-top">
+                  <span class="file-badge badge-gold">OUTLIER INSPIRATION</span>
+                  <span id="scriptRefScore" class="outlier-score-pill is-gold"></span>
+                  <span id="scriptRefChannel" class="ref-summary-channel"></span>
+                  <span id="scriptRefArchetype" class="hook-tag hook-tag-pattern hidden"></span>
+                </div>
+                <div id="scriptRefTitle" class="script-ref-title"></div>
+                <div id="scriptRefHook" class="ref-summary-hook hidden"></div>
+              </div>
+              <button id="btnScriptRefWatch" class="btn btn-ghost btn-xs" type="button">Watch ↗</button>
+            </div>
+
+            <div class="script-editor-card">
+              <div class="script-toolbar">
+                <div class="script-toolbar-actions">
+                  <button id="btnDraftScriptSdk" class="btn btn-cyan btn-sm" type="button" title="Draft script using the Antigravity SDK agent">
+                    ✎ Draft Script (SDK)
+                  </button>
+                  <button id="btnHandoffScript" class="btn btn-ghost btn-sm" type="button" title="Copy script draft brief and open Antigravity">
+                    Hand off to Antigravity
+                  </button>
+                  <button id="btnOpenTeleprompter" class="btn btn-ghost btn-sm" type="button" title="Launch Teleprompter loaded with SCRIPT.md">
+                    Open in Teleprompter
+                  </button>
+                </div>
+                <div class="script-toolbar-right">
+                  <span id="scriptWordMeta" class="mono-dim script-word-meta">0 words · ~0:00</span>
+                  <span id="scriptSavedFeedback" class="saved-feedback hidden">Saved ✓</span>
+                  <button id="btnReloadScript" class="btn btn-ghost btn-xs" type="button" title="Reload SCRIPT.md from disk">↻</button>
+                  <button id="btnSaveScript" class="btn btn-gold btn-sm" type="button">Save Script</button>
+                </div>
+              </div>
+              <div id="scriptErrorBanner" class="error-banner hidden" role="alert"></div>
+              <textarea
+                id="scriptTextarea"
+                class="notes-textarea script-textarea"
+                spellcheck="true"
+                placeholder="# Title&#10;&#10;Draft your teleprompter-ready script here. Use [PAUSE], [B-ROLL], and [STUDY CARD] cues..."
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Tab Panel 2: Pin Notes -->
+          <div id="panelPinNotes" class="tab-panel hidden">
+            <div class="pin-composer-card">
+              <div class="card-header-row">
+                <div>
+                  <span class="card-label">ADD TIMESTAMPED PIN NOTE</span>
+                  <span class="notes-sub">Log cut feedback or promote a permanent rule</span>
+                </div>
+                <span id="pinScopeHint" class="pin-scope-hint scope-edit">Appends to EDIT_NOTES.md</span>
+              </div>
+
+              <div class="pin-form-top-row">
+                <div class="pin-field-sm pin-field-time">
+                  <div class="pin-label-sync-row">
+                    <label class="pin-field-label" for="inputPinTimestamp">Timestamp</label>
+                    <div class="pin-sync-actions">
+                      <button
+                        id="btnPinSyncToggle"
+                        class="pin-sync-pill hidden"
+                        type="button"
+                        title="Following live preview playhead — click to re-sync"
+                      >
+                        ● SYNCED
+                      </button>
+                      <button
+                        id="btnPinSetIn"
+                        class="pin-range-btn"
+                        type="button"
+                        title="Lock start timestamp and mark a range end point"
+                      >
+                        + Range
+                      </button>
+                    </div>
+                  </div>
+                  <div class="pin-time-inputs">
+                    <input
+                      id="inputPinTimestamp"
+                      class="text-input text-input-mono"
+                      type="text"
+                      placeholder="0:00.0"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                    <div id="pinEndGroup" class="pin-end-group hidden">
+                      <span class="pin-range-dash">→</span>
+                      <input
+                        id="inputPinEndTimestamp"
+                        class="text-input text-input-mono"
+                        type="text"
+                        placeholder="End"
+                        autocomplete="off"
+                        spellcheck="false"
+                      />
+                      <button
+                        id="btnPinSetOut"
+                        class="pin-range-btn is-out"
+                        type="button"
+                        title="Lock current playhead as end timestamp"
+                      >
+                        Set Out
+                      </button>
+                      <button
+                        id="btnPinClearRange"
+                        class="pin-range-clear"
+                        type="button"
+                        title="Clear range (back to single timestamp)"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="pin-field-md">
+                  <label class="pin-field-label" for="selectPinScene">Scene</label>
+                  <select id="selectPinScene" class="text-input select-input"></select>
+                </div>
+                <div class="pin-field-scope">
+                  <span class="pin-field-label">Scope</span>
+                  <div class="segmented-toggle" role="group" aria-label="Pin note scope">
+                    <button
+                      id="btnScopeEdit"
+                      class="seg-btn seg-edit active"
+                      type="button"
+                      data-scope="edit"
+                    >
+                      This Edit
+                    </button>
+                    <button
+                      id="btnScopeBrand"
+                      class="seg-btn seg-brand"
+                      type="button"
+                      data-scope="brand_rule"
+                      title="Appends to brand/design.md"
+                    >
+                      Permanent Brand Rule
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pin-form-bottom-row">
+                <input
+                  id="inputPinText"
+                  class="text-input"
+                  type="text"
+                  placeholder="e.g. Punch in 110% on the study citation, or keep captions above y=1140"
+                  autocomplete="off"
+                />
+                <button id="btnSavePinNote" class="btn btn-gold" type="button">Save Pin Note</button>
+              </div>
+              <div id="pinErrorBanner" class="error-banner hidden" role="alert"></div>
+            </div>
+
+            <div class="pin-list-card">
+              <div class="card-header-row">
+                <div class="pin-list-header-left">
+                  <span class="card-label">SAVED PIN NOTES</span>
+                  <span id="pinListSummary" class="mono-dim">0 notes</span>
+                </div>
+                <button id="btnSendNotesFromPins" class="btn btn-cyan btn-sm" type="button">
+                  Send Finished Notes →
+                </button>
+              </div>
+              <ul id="pinNotesList" class="pin-notes-list"></ul>
+            </div>
+          </div>
+
+          <!-- Tab Panel 3: Captions Editor -->
+          <div id="panelCaptions" class="tab-panel hidden">
+            <div class="captions-toolbar">
+              <div class="captions-toolbar-left">
+                <div class="top-control-group">
+                  <label id="captionsPositionLabel" class="card-label" for="captionsTopSlider">FACE CLEARANCE TOP</label>
+                  <input
+                    id="captionsTopSlider"
+                    class="range-slider"
+                    type="range"
+                    min="900"
+                    max="1450"
+                    step="5"
+                    value="1175"
+                  />
+                  <div class="px-input-wrap">
+                    <input
+                      id="captionsTopNumber"
+                      class="px-number-input"
+                      type="number"
+                      min="400"
+                      max="1700"
+                      step="5"
+                      value="1175"
+                    />
+                    <span class="px-unit">px</span>
+                  </div>
+                </div>
+                <div class="caption-cycle-legend">
+                  <span>Click word:</span>
+                  <span class="legend-pill pill-plain">White</span>
+                  <span class="legend-arrow">→</span>
+                  <span class="legend-pill pill-hl">Gold</span>
+                  <span class="legend-arrow">→</span>
+                  <span class="legend-pill pill-cyan">Cyan</span>
+                  <span class="legend-arrow">→</span>
+                  <span class="legend-pill pill-red">Red</span>
+                </div>
+              </div>
+
+              <div class="captions-toolbar-right">
+                <span id="captionsSavedFeedback" class="saved-feedback hidden">Saved ✓</span>
+                <span class="mono-dim">Auto-reloads live preview</span>
+                <button id="btnSaveCaptions" class="btn btn-gold btn-sm" type="button">Save Captions</button>
+              </div>
+            </div>
+
+            <div id="captionsErrorBanner" class="error-banner hidden" role="alert"></div>
+            <div id="captionsEmptyNotice" class="info-card hidden">
+              <span id="captionsEmptyText" class="empty-card-msg">No editable captions loaded.</span>
+            </div>
+            <div id="captionsGroupList" class="captions-group-list"></div>
+          </div>
+
+          <!-- Tab Panel 4: Stage 4 — Agent Bridge, Claims Gate & Audio Sync -->
+          <div id="panelAgentGate" class="tab-panel hidden">
+            <!-- Local SDK Agent Backend Card (Streaming + Persistent Sessions) -->
+            <section class="info-card stage4-card sdk-agent-card">
+              <div class="card-header-row">
+                <div>
+                  <span class="card-label">ANTIGRAVITY SDK AGENT <span class="mono-dim">(STREAMING + SESSIONS)</span></span>
+                  <span class="notes-sub">Run live PubMed claim audits, study card builds, and Short scaffolding with persistent history</span>
+                </div>
+                <div class="notes-actions">
+                  <span id="sdkBackendPill" class="transport-pill">Connecting…</span>
+                  <span id="sdkQuotaPill" class="transport-pill quota-pill quota-ok" title="Daily Gemini API call telemetry">Tier 1: 0 / 1000</span>
+                  <button id="btnSdkReconnect" class="btn btn-xs btn-ghost" type="button" title="Start or reconnect local SDK backend">↻</button>
+                </div>
+              </div>
+
+              <div class="sdk-action-buttons">
+                <button id="btnSdkDraftScript" class="btn btn-ghost btn-sm" type="button" title="Draft teleprompter-ready SCRIPT.md with verified citations">
+                  ✎ Draft Script
+                </button>
+                <button id="btnSdkAuditClaims" class="btn btn-gold btn-sm" type="button" title="Verify claims & numbers via PubMed/OpenAlex and prior scripts">
+                  ✓ Audit Claims
+                </button>
+                <button id="btnSdkStudyCards" class="btn btn-cyan btn-sm" type="button" title="Generate cropped transparent PubMed study title cards">
+                  ▣ Generate Study Cards
+                </button>
+                <button id="btnSdkFrameQa" class="btn btn-ghost btn-sm" type="button" title="Inspect rendered HyperFrames sample PNGs for caption/card clearance, contrast, and disclaimer, and auto-patch CSS">
+                  ⌖ Frame QA
+                </button>
+                <button id="btnSdkToggleScaffold" class="btn btn-ghost btn-sm" type="button" title="Tighten raw talking-head footage & scaffold a 9:16 Short">
+                  ✂ Tighten &amp; Scaffold Short
+                </button>
+                <button id="btnSdkCancelRun" class="btn btn-red btn-sm hidden" type="button">
+                  Stop Run
+                </button>
+              </div>
+
+              <!-- Collapsible Tighten & Scaffold Drawer -->
+              <div id="sdkScaffoldForm" class="sdk-scaffold-form hidden">
+                <div class="sdk-scaffold-grid">
+                  <div class="field-group">
+                    <label class="pin-field-label" for="sdkScaffoldFootage">Raw Footage (01_raw_footage/)</label>
+                    <div class="sdk-inline-row">
+                      <select id="sdkScaffoldFootage" class="text-input select-input"></select>
+                      <button id="btnSdkPickFootage" class="btn btn-xs btn-ghost" type="button">Browse…</button>
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label class="pin-field-label" for="sdkScaffoldSlug">New Short Slug</label>
+                    <input
+                      id="sdkScaffoldSlug"
+                      class="text-input text-input-mono"
+                      type="text"
+                      placeholder="e.g. creatine-timing"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                  </div>
+                </div>
+                <div class="sdk-scaffold-footer">
+                  <label class="checkbox-label">
+                    <input id="sdkScaffoldDropRetakes" type="checkbox" />
+                    <span>Auto-drop suspected false-start retakes</span>
+                  </label>
+                  <div class="notes-actions">
+                    <button id="btnSdkScaffoldCancel" class="btn btn-xs btn-ghost" type="button">Close</button>
+                    <button id="btnSdkScaffoldRun" class="btn btn-gold btn-xs" type="button">Run Tighten &amp; Scaffold</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Split Workspace: Persistent Sessions + Streaming Conversation -->
+              <div class="sdk-workspace-grid">
+                <div class="sdk-sessions-col">
+                  <div class="card-header-row sdk-sessions-header">
+                    <span class="pin-field-label">SESSIONS</span>
+                    <div class="notes-actions">
+                      <button id="btnSdkScopeToggle" class="btn btn-xs btn-ghost" type="button" title="Toggle between current project and all sessions">Project</button>
+                      <button id="btnSdkNewSession" class="btn btn-xs btn-ghost" type="button" title="Start a fresh session">+ New</button>
+                    </div>
+                  </div>
+                  <ul id="sdkSessionList" class="sdk-session-list"></ul>
+                </div>
+
+                <div class="sdk-stream-col">
+                  <div class="sdk-stream-header">
+                    <div class="console-status-left">
+                      <span id="sdkStreamDot" class="status-dot dot-idle"></span>
+                      <span id="sdkStreamTitle" class="console-status-text">Select an action or session</span>
+                    </div>
+                    <span id="sdkConvBadge" class="mono-dim"></span>
+                  </div>
+
+                  <div id="sdkToolTrace" class="sdk-tool-trace hidden"></div>
+                  <div id="sdkStreamMessages" class="sdk-stream-messages">
+                    <div class="sdk-empty-state">
+                      Click <strong>Audit Claims</strong>, <strong>Generate Study Cards</strong>, or <strong>Tighten &amp; Scaffold Short</strong> to stream an SDK agent with live tool execution and persistent history.
+                    </div>
+                  </div>
+
+                  <form id="sdkFollowupForm" class="sdk-followup-form">
+                    <input
+                      id="sdkFollowupInput"
+                      class="text-input"
+                      type="text"
+                      placeholder="Follow up in this session (resumes SDK conversation_id)…"
+                      autocomplete="off"
+                    />
+                    <button id="btnSdkSendFollowup" class="btn btn-gold btn-sm" type="submit">Send</button>
+                  </form>
+                </div>
+              </div>
+            </section>
+
+            <!-- AI Agent Bridge Card -->
+            <section class="info-card stage4-card">
+              <div class="card-header-row">
+                <div>
+                  <span class="card-label">LOCAL AI AGENT BRIDGE <span class="mono-dim">(V1 → V2 LOOP)</span></span>
+                  <span class="notes-sub">Kick off V1 from EDIT_NOTES + inbox assets, or send finished pin notes for V2</span>
+                </div>
+                <div class="notes-actions">
+                  <span id="agentTransportPill" class="transport-pill">Detecting…</span>
+                  <button id="btnToggleAgentSettings" class="btn btn-xs btn-ghost" type="button">Settings</button>
+                </div>
+              </div>
+
+              <!-- Collapsible Agent CLI Settings -->
+              <div id="agentSettingsPanel" class="agent-settings-panel hidden">
+                <div class="agent-settings-grid">
+                  <div class="field-group">
+                    <label class="pin-field-label" for="selectAgentMode">Dispatch Mode</label>
+                    <select id="selectAgentMode" class="text-input select-input">
+                      <option value="auto">Auto (Local CLI if found, else Antigravity Handoff)</option>
+                      <option value="cli">Local Agent CLI Only</option>
+                      <option value="handoff">Antigravity Handoff (Clipboard + Brief File)</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label class="pin-field-label" for="selectAgentCli">CLI Runner</label>
+                    <select id="selectAgentCli" class="text-input select-input">
+                      <option value="auto">Auto-detect installed CLI</option>
+                      <option value="claude">Claude Code (claude)</option>
+                      <option value="codex">OpenAI Codex (codex)</option>
+                      <option value="gemini">Gemini CLI (gemini)</option>
+                      <option value="agy">Antigravity CLI (agy)</option>
+                      <option value="custom">Custom Command Template</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="customCliRow" class="field-group hidden">
+                  <div class="field-label-row">
+                    <label class="pin-field-label" for="inputCustomCliCmd">Custom Command Template</label>
+                    <span class="mono-dim">Use {{PROMPT}} or {{PROMPT_FILE}}</span>
+                  </div>
+                  <input
+                    id="inputCustomCliCmd"
+                    class="text-input text-input-mono"
+                    type="text"
+                    placeholder='e.g. claude -p "{{PROMPT}}"'
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+                <div class="agent-settings-footer">
+                  <div class="options-row">
+                    <label class="checkbox-label">
+                      <input id="chkAutoResolveNotes" type="checkbox" checked />
+                      <span>Auto-resolve sent pin notes on CLI success</span>
+                    </label>
+                    <label class="checkbox-label">
+                      <input id="chkOpenAntigravity" type="checkbox" checked />
+                      <span>Open Antigravity on handoff</span>
+                    </label>
+                  </div>
+                  <div class="notes-actions">
+                    <span id="agentSettingsSaved" class="saved-feedback hidden">Saved ✓</span>
+                    <button id="btnSaveAgentSettings" class="btn btn-gold btn-xs" type="button">Save Settings</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Primary Agent Actions -->
+              <div class="agent-actions-bar">
+                <button id="btnStartEdit" class="btn btn-gold" type="button">
+                  ▶ Start Edit (V1)
+                </button>
+                <button id="btnSendNotes" class="btn btn-cyan" type="button">
+                  Send Finished Notes (V2)
+                </button>
+                <button id="btnCopyAgentPrompt" class="btn btn-ghost btn-sm" type="button">
+                  Copy V1 Prompt
+                </button>
+                <button id="btnOpenAntigravity" class="btn btn-ghost btn-sm" type="button">
+                  Open Antigravity ↗
+                </button>
+                <button id="btnCancelAgentRun" class="btn btn-red btn-sm hidden" type="button">
+                  Cancel Run
+                </button>
+              </div>
+
+              <div id="agentFeedbackBanner" class="agent-feedback-banner hidden"></div>
+
+              <!-- Live Agent & Sync Console -->
+              <div id="agentConsoleCard" class="console-card agent-console-card hidden">
+                <div class="console-header">
+                  <div class="console-status-left">
+                    <span id="agentStatusDot" class="status-dot dot-running"></span>
+                    <span id="agentStatusText" class="console-status-text">Ready</span>
+                  </div>
+                  <button id="btnClearAgentConsole" class="btn btn-ghost btn-xs" type="button">Clear</button>
+                </div>
+                <pre id="agentLogOutput" class="console-log agent-console-log"></pre>
+              </div>
+
+              <!-- Run History -->
+              <div class="agent-runs-section">
+                <div class="card-header-row">
+                  <span class="pin-field-label">RECENT AGENT PASSES</span>
+                  <span id="agentRunsCount" class="mono-dim">0 runs</span>
+                </div>
+                <ul id="agentRunsList" class="agent-runs-list"></ul>
+              </div>
+            </section>
+          </div>
+
+          <!-- Tab Panel 5: Claims & Conflicts Gate -->
+          <div id="panelClaimsGate" class="tab-panel hidden">
+            <section class="info-card stage4-card">
+              <div class="card-header-row">
+                <div>
+                  <span class="card-label">CLAIMS &amp; CONFLICTS GATE</span>
+                  <span class="notes-sub">Required audit before MP4 render</span>
+                </div>
+                <div class="notes-actions">
+                  <span id="claimsGateBadge" class="gate-badge gate-review">NEEDS REVIEW</span>
+                  <button id="btnGateRunSdkAudit" class="btn btn-xs btn-cyan" type="button" title="Run automated PubMed/OpenAlex claims audit in AI Studio">
+                    ✓ Run PubMed Audit
+                  </button>
+                  <button id="btnReauditClaims" class="btn btn-xs btn-ghost" type="button" title="Re-scan local project files">↻</button>
+                </div>
+              </div>
+
+              <!-- Mandatory Disclaimer Check -->
+              <div id="disclaimerCheckRow" class="disclaimer-check-row">
+                <span id="disclaimerCheckIcon" class="check-icon">•</span>
+                <div class="disclaimer-check-body">
+                  <div id="disclaimerCheckTitle" class="disclaimer-check-title">Mandatory Video Disclaimer</div>
+                  <div id="disclaimerCheckSub" class="disclaimer-check-sub"></div>
+                </div>
+              </div>
+
+              <!-- SDK Deterministic Pre-Render Gate (claims_audit.json) -->
+              <div id="sdkGateCheckRow" class="disclaimer-check-row sdk-gate-row">
+                <span id="sdkGateCheckIcon" class="check-icon">•</span>
+                <div class="disclaimer-check-body">
+                  <div class="sdk-gate-title-row">
+                    <div id="sdkGateCheckTitle" class="disclaimer-check-title">SDK Render Gate (claims_audit.json)</div>
+                    <div id="sdkGateCountsRow" class="sdk-gate-counts"></div>
+                  </div>
+                  <div id="sdkGateCheckSub" class="disclaimer-check-sub"></div>
+                  <ul id="sdkGateErrorsList" class="claims-list sdk-gate-errors hidden"></ul>
+                </div>
+              </div>
+
+              <!-- Unchecked Audit Items -->
+              <div id="uncheckedAuditBlock" class="claims-subblock hidden">
+                <div class="pin-field-label">UNCHECKED EDIT_NOTES AUDIT ITEMS</div>
+                <ul id="uncheckedAuditList" class="claims-list"></ul>
+              </div>
+
+              <!-- Extracted Claims -->
+              <div class="claims-subblock">
+                <div class="card-header-row">
+                  <span class="pin-field-label">DETECTED NUMBERS &amp; CLAIMS</span>
+                  <span id="claimsCountLabel" class="mono-dim">0 found</span>
+                </div>
+                <ul id="extractedClaimsList" class="claims-list"></ul>
+              </div>
+
+              <!-- Sign-off Controls -->
+              <div class="gate-signoff-row">
+                <input
+                  id="inputGateNotes"
+                  class="text-input"
+                  type="text"
+                  placeholder="Optional verification note (e.g. Verified against PMID 28642676)"
+                  autocomplete="off"
+                />
+                <div class="gate-signoff-actions">
+                  <button id="btnSendClaimsToAgent" class="btn btn-ghost btn-sm" type="button">
+                    Send Issues to Agent
+                  </button>
+                  <button id="btnApproveGate" class="btn btn-gold btn-sm" type="button">
+                    Approve &amp; Clear Gate
+                  </button>
+                </div>
+              </div>
+              <div id="gateErrorBanner" class="error-banner hidden" role="alert"></div>
+            </section>
+          </div>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View C: Brand Vault -->
+      <section id="viewBrandVault" class="view-pane hidden">
+        <div class="vault-container">
+          <header class="vault-hero-card">
+            <div class="vault-hero-top">
+              <div class="vault-crest-wrap">
+                <img id="brandVaultLogo" class="vault-crest-img" alt="Black Flag Performance Crest" />
+              </div>
+              <div class="vault-hero-meta">
+                <span class="eyebrow">BRAND VAULT</span>
+                <h1 id="vaultBrandName">Black Flag Performance</h1>
+                <p id="vaultPositioning" class="subtitle"></p>
+                <div id="vaultPersonalityRow" class="badge-row"></div>
+              </div>
+              <div class="vault-hero-actions">
+                <button id="btnRevealBrandDir" class="btn btn-ghost btn-sm" type="button">Reveal brand/</button>
+                <button id="btnRefreshVault" class="btn btn-ghost btn-sm" type="button" title="Reload Brand Vault">↻</button>
+              </div>
+            </div>
+
+            <div class="vault-tokens-strip">
+              <div class="vault-tokens-block">
+                <span class="card-label">COLOR TOKENS</span>
+                <div id="vaultColorSwatches" class="swatch-row"></div>
+              </div>
+              <div class="vault-tokens-block">
+                <span class="card-label">TYPOGRAPHY</span>
+                <div id="vaultFontRow" class="font-token-row"></div>
+              </div>
+            </div>
+          </header>
+
+          <!-- Canon & Prior Stance Search (Zero-Quota Local Index) -->
+          <section id="localIndexCard" class="info-card local-index-card">
+            <div class="card-header-row local-index-header">
+              <div class="local-index-title-group">
+                <span class="card-label">CANON &amp; PRIOR STANCE SEARCH</span>
+                <span class="badge-pill badge-cyan">0 API Calls · SQLite FTS5</span>
+                <span id="localIndexStatsText" class="mono-dim local-index-stats-text">Indexing workspace…</span>
+              </div>
+              <div class="notes-actions">
+                <button
+                  id="btnRebuildLocalIndex"
+                  class="btn btn-xs btn-ghost"
+                  type="button"
+                  title="Re-index scripts, canon, live run-of-shows &amp; research"
+                >
+                  ↻ Re-index
+                </button>
+              </div>
+            </div>
+
+            <div class="local-index-search-row">
+              <input
+                id="inputLocalIndexSearch"
+                class="text-input local-index-input"
+                type="search"
+                placeholder="Search past videos, canon, live &amp; research... e.g. protein 1.6, creatine, tendon"
+                autocomplete="off"
+              />
+              <select
+                id="selectLocalIndexPillar"
+                class="text-input select-input local-index-pillar-select"
+                aria-label="Filter by Black Flag content pillar"
+              >
+                <option value="">All Pillars</option>
+                <option value="Nutrition Myths">Nutrition Myths</option>
+                <option value="Training Science">Training Science</option>
+                <option value="Recovery &amp; Sleep">Recovery &amp; Sleep</option>
+                <option value="Longevity Biomarkers">Longevity Biomarkers</option>
+              </select>
+              <button id="btnSearchLocalIndex" class="btn btn-gold btn-sm" type="button">Search</button>
+            </div>
+
+            <div id="localIndexErrorBanner" class="error-banner hidden" role="alert"></div>
+            <div id="localIndexSearchMeta" class="local-index-meta hidden"></div>
+            <div id="localIndexResults" class="local-index-results"></div>
+          </section>
+
+          <!-- Scene Library -->
+          <section class="info-card">
+            <div class="card-header-row">
+              <div>
+                <span class="card-label">SCENE LIBRARY <span class="mono-dim">(templates/black_flag_short/scene_library/)</span></span>
+              </div>
+              <div class="notes-actions">
+                <span id="sceneLibCount" class="count-pill">0</span>
+                <button id="btnRevealSceneLib" class="btn btn-xs btn-ghost" type="button">Reveal in Finder</button>
+              </div>
+            </div>
+            <div id="vaultSceneLibrary" class="scene-lib-grid"></div>
+          </section>
+
+          <!-- Brand Files Editor -->
+          <section class="notes-card">
+            <div class="notes-header">
+              <div class="vault-file-tabs" role="tablist" aria-label="Brand files">
+                <button class="vault-file-tab active" type="button" data-brand-file="design.md">
+                  design.md <span class="mono-dim">(Brand Rules)</span>
+                </button>
+                <button class="vault-file-tab" type="button" data-brand-file="outro.txt">
+                  outro.txt
+                </button>
+                <button class="vault-file-tab" type="button" data-brand-file="design.json">
+                  design.json
+                </button>
+              </div>
+              <div class="notes-actions">
+                <span id="brandSavedFeedback" class="saved-feedback hidden">Saved ✓</span>
+                <button id="btnSaveBrandFile" class="btn btn-gold btn-sm" type="button">Save File</button>
+              </div>
+            </div>
+            <div id="brandErrorBanner" class="error-banner hidden" role="alert"></div>
+            <textarea
+              id="brandFileTextarea"
+              class="notes-textarea vault-textarea"
+              spellcheck="false"
+            ></textarea>
+          </section>
+        </div>
+      </section>
+
+      <!-- View D: Ideas & Live Hub -->
+      <section id="viewIdeasLive" class="view-pane hidden">
+        <div class="ideas-live-container">
+          <header class="ideas-live-header">
+            <div class="ideas-live-title-block">
+              <span class="eyebrow">RESEARCH &amp; WEEKLY LIVE</span>
+              <h1>Ideas &amp; Live Hub</h1>
+              <p class="subtitle">
+                Track high-performing niche outliers and orchestrate Sunday Pre-Live NotebookLM prep &amp; Post-Live Short clip mining.
+              </p>
+            </div>
+            <div class="ideas-subtabs" role="tablist" aria-label="Ideas and Live views">
+              <button
+                id="tabBtnOutlierPulse"
+                class="workspace-tab active"
+                type="button"
+                role="tab"
+                aria-selected="true"
+              >
+                Outlier Pulse
+              </button>
+              <button
+                id="tabBtnSundayLive"
+                class="workspace-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+              >
+                Sunday Live &amp; Clip Miner
+              </button>
+            </div>
+          </header>
+
+          <!-- Sub-pane 1: Outlier Pulse -->
+          <div id="paneOutlierPulse" class="ideas-subpane">
+            <div class="ideas-action-bar">
+              <div class="ideas-badges-left">
+                <span id="pulseLastRunBadge" class="badge-pill badge-neutral">No pulse run yet</span>
+                <span id="pulseDataSourceBadge" class="badge-pill badge-cyan hidden"></span>
+              </div>
+              <div class="ideas-controls-right">
+                <label class="checkbox-label">
+                  <input id="chkPulseNoTranscripts" type="checkbox" />
+                  <span>Skip Transcripts</span>
+                </label>
+                <label class="checkbox-label">
+                  <input id="chkPulseAllRecent" type="checkbox" />
+                  <span>All Recent</span>
+                </label>
+                <button id="btnRefreshPulse" class="btn btn-gold btn-sm" type="button">
+                  ↻ Refresh Pulse
+                </button>
+                <button id="btnRevealDigest" class="btn btn-ghost btn-sm" type="button" disabled>
+                  Reveal Digest
+                </button>
+              </div>
+            </div>
+
+            <div id="pulseWarningsBanner" class="pulse-warnings-banner hidden" role="status"></div>
+
+            <section class="info-card">
+              <div class="card-header-row">
+                <span class="card-label">COMPETITOR BASELINES</span>
+                <span id="pulseChannelsCount" class="mono-dim">0 channels</span>
+              </div>
+              <div id="pulseChannelsStrip" class="pulse-channels-strip"></div>
+            </section>
+
+            <section class="ideas-section">
+              <div class="card-header-row">
+                <span class="card-label">RANKED OUTLIERS</span>
+                <span id="pulseOutliersCount" class="mono-dim">0 outliers</span>
+              </div>
+              <div id="pulseOutliersGrid" class="outliers-grid"></div>
+            </section>
+          </div>
+
+          <!-- Sub-pane 2: Sunday Live & Clip Miner -->
+          <div id="paneSundayLive" class="ideas-subpane hidden">
+            <div class="live-controls-grid">
+              <!-- Card 1: Sunday Pre-Live -->
+              <section class="info-card live-control-card">
+                <div class="card-header-row">
+                  <div>
+                    <span class="card-label">SUNDAY PRE-LIVE (NOTEBOOKLM PREP)</span>
+                    <span class="notes-sub">Pull OA study PDFs, compile Run-of-Show &amp; NotebookLM prompt</span>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="pin-field-label" for="selectPreLiveEp">Episode</label>
+                  <select id="selectPreLiveEp" class="text-input select-input">
+                    <option value="0">Auto (Next Upcoming)</option>
+                  </select>
+                </div>
+                <div class="live-card-footer">
+                  <label class="checkbox-label">
+                    <input id="chkPreLiveNoUpload" type="checkbox" />
+                    <span>Skip Drive Upload</span>
+                  </label>
+                  <button id="btnRunPreLive" class="btn btn-gold btn-sm" type="button">
+                    ▶ Run Pre-Live
+                  </button>
+                </div>
+              </section>
+
+              <!-- Card 2: Post-Live Clip Miner -->
+              <section class="info-card live-control-card">
+                <div class="card-header-row">
+                  <div>
+                    <span class="card-label">POST-LIVE CLIP MINER</span>
+                    <span class="notes-sub">Export -16 LUFS podcast MP3, transcribe &amp; mine Short clips</span>
+                  </div>
+                </div>
+                <div class="live-picker-row">
+                  <button id="btnPickObsRecording" class="btn btn-ghost btn-sm" type="button">
+                    Select OBS Recording .mp4
+                  </button>
+                  <span id="postLiveVideoLabel" class="mono-dim live-file-label" title="">No recording selected</span>
+                </div>
+                <div class="live-card-footer">
+                  <div class="live-ep-inline">
+                    <label class="pin-field-label" for="selectPostLiveEp">Episode</label>
+                    <select id="selectPostLiveEp" class="text-input select-input">
+                      <option value="0">Auto-detect</option>
+                    </select>
+                  </div>
+                  <button id="btnRunPostLive" class="btn btn-cyan btn-sm" type="button" disabled>
+                    ⛏ Mine Short Clips
+                  </button>
+                </div>
+              </section>
+            </div>
+
+            <!-- Season Episodes & Prep Status -->
+            <section class="info-card">
+              <div class="card-header-row">
+                <div>
+                  <span class="card-label">SEASON EPISODES &amp; PREP STATUS</span>
+                  <span id="livePrepStateMeta" class="notes-sub"></span>
+                </div>
+                <div class="notes-actions">
+                  <button id="btnRevealLiveDir" class="btn btn-xs btn-ghost" type="button">Reveal live/</button>
+                  <button id="btnRefreshLiveOverview" class="btn btn-xs btn-ghost" type="button" title="Reload Live overview">↻</button>
+                </div>
+              </div>
+              <div id="liveEpisodesContainer" class="live-episodes-list"></div>
+            </section>
+
+            <!-- Mined Short Clip Candidates -->
+            <section class="ideas-section">
+              <div class="card-header-row">
+                <span class="card-label">MINED SHORT CLIP CANDIDATES</span>
+                <span id="liveClipsCount" class="mono-dim">0 clips</span>
+              </div>
+              <div id="liveClipsContainer" class="live-clips-grid"></div>
+            </section>
+          </div>
+
+          <!-- Collapsible Streaming Console -->
+          <section id="ideasLiveConsole" class="console-card ideas-console-card hidden">
+            <div class="console-header">
+              <div class="console-status-left">
+                <span id="ideasLiveConsoleDot" class="status-dot dot-running"></span>
+                <span id="ideasLiveConsoleStatus" class="console-status-text">Ready</span>
+              </div>
+              <div class="console-actions">
+                <button id="btnCancelIdeasLive" class="btn btn-red btn-xs hidden" type="button">
+                  Cancel
+                </button>
+                <button id="btnToggleIdeasConsole" class="btn btn-ghost btn-xs" type="button">
+                  Collapse
+                </button>
+              </div>
+            </div>
+            <pre id="ideasLiveLogOutput" class="console-log"></pre>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Promote Scene Modal -->
+  <div id="promoteModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="promoteModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">PROMOTE WINNER</span>
+          <h2 id="promoteModalTitle" class="modal-title">Save Scene to Library</h2>
+        </div>
+        <button id="btnClosePromoteModal" class="btn-icon-clear" type="button" title="Close">✕</button>
+      </div>
+      <p class="modal-sub">
+        Copies <code id="promoteSourceLabel"></code> into <code id="promoteDestDirLabel">templates/black_flag_short/scene_library/</code> and updates its composition ID for reuse with <code>add_scene.py</code>.
+      </p>
+      <div class="field-group">
+        <div class="field-label-row">
+          <label class="field-label" for="inputPromoteTargetName">Library Scene Name</label>
+          <span id="promoteDestPreview" class="slug-preview"></span>
+        </div>
+        <input
+          id="inputPromoteTargetName"
+          class="text-input text-input-mono"
+          type="text"
+          placeholder="e.g. tendon_tier_card"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <div id="promoteErrorBanner" class="error-banner hidden" role="alert"></div>
+      <div id="promoteOverwriteRow" class="overwrite-warning hidden">
+        <span>A scene with that name already exists in <code>scene_library/</code>. Overwrite it?</span>
+        <button id="btnConfirmOverwritePromote" class="btn btn-red btn-sm" type="button">Overwrite</button>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelPromoteModal" class="btn btn-ghost" type="button">Cancel</button>
+        <button id="btnSubmitPromote" class="btn btn-gold" type="button">★ Promote Scene</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 4: Claims & Conflicts Gate Render Modal -->
+  <div id="claimsGateModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="claimsGateModalTitle">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">CLAIMS &amp; CONFLICTS GATE</span>
+          <h2 id="claimsGateModalTitle" class="modal-title">Review Before Rendering MP4</h2>
+        </div>
+        <button id="btnCloseGateModal" class="btn-icon-clear" type="button" title="Close">✕</button>
+      </div>
+      <p id="claimsGateModalSummary" class="modal-sub"></p>
+      <div id="claimsGateModalCounts" class="sdk-gate-counts modal-sdk-counts hidden"></div>
+      <ul id="claimsGateModalList" class="claims-list modal-claims-list"></ul>
+      <div class="modal-footer">
+        <button id="btnGateModalReview" class="btn btn-ghost" type="button">Open Claims Gate Tab</button>
+        <button id="btnGateModalSendAgent" class="btn btn-cyan" type="button">Send Fix to Agent</button>
+        <button id="btnGateModalApproveRender" class="btn btn-gold" type="button">Approve &amp; Render Now</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="sdk_panel.js"></script>
+  <script src="ideas_live_panel.js"></script>
+</body>
+</html>

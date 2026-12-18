@@ -1,0 +1,198 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      color: #F8F8F8;
+      font-family: "Inter", sans-serif;
+    }
+    #t2-stage {
+      position: absolute;
+      inset: 0;
+      background: #181818;
+    }
+    #t2-wrap {
+      position: absolute;
+      inset: 0;
+      padding: 295px 155px 500px 108px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #t2-eyebrow {
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #E0B060;
+      margin-bottom: 12px;
+    }
+    #t2-title {
+      font-family: "Playfair Display", serif;
+      font-weight: 700;
+      font-size: 64px;
+      line-height: 1.08;
+      text-transform: uppercase;
+      margin-bottom: 26px;
+    }
+    #t2-stack {
+      display: flex;
+      gap: 26px;
+      align-items: stretch;
+    }
+    #t2-rail {
+      width: 4px;
+      background: linear-gradient(to bottom, #88E0F8 0%, #E0B060 100%);
+      border-radius: 99px;
+    }
+    #t2-cards {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .t2-card-dim {
+      background: #202020;
+      border: 1.5px solid rgba(136, 224, 248, 0.45);
+      border-radius: 20px;
+      padding: 32px 36px;
+      opacity: 0.72;
+    }
+    #t2-card-hi {
+      background: radial-gradient(circle at 85% 50%, rgba(224, 176, 96, 0.18), #202020 62%);
+      border: 2px solid #E0B060;
+      border-radius: 22px;
+      padding: 40px 38px;
+    }
+    .k-cyan {
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.14em;
+      color: #88E0F8;
+      text-transform: uppercase;
+    }
+    .k-gold {
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 0.14em;
+      color: #E0B060;
+      text-transform: uppercase;
+    }
+    .row-split {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 8px;
+    }
+    .h-small {
+      font-family: "Playfair Display", serif;
+      font-weight: 700;
+      font-size: 40px;
+      text-transform: uppercase;
+    }
+    .n-small {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 48px;
+      color: #88E0F8;
+    }
+    .h-big {
+      font-family: "Playfair Display", serif;
+      font-weight: 700;
+      font-size: 50px;
+      margin-top: 10px;
+      text-transform: uppercase;
+    }
+    #t2-num-row {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-top: 22px;
+    }
+    #t2-num {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 112px;
+      line-height: 1;
+      color: #E0B060;
+    }
+    #t2-unit {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 36px;
+      color: #F8F8F8;
+    }
+    #t2-bar-bg {
+      margin-top: 24px;
+      height: 18px;
+      border-radius: 99px;
+      background: #2C3038;
+      overflow: hidden;
+    }
+    #t2-bar-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #88E0F8 0%, #E0B060 100%);
+      transform-origin: left center;
+    }
+    #t2-note {
+      margin-top: 18px;
+      font-size: 25px;
+      color: #D8DCE2;
+    }
+    #t2-cite {
+      font-size: 20px;
+      color: #88909C;
+    }
+  </style>
+
+  <div id="root" data-composition-id="tier_two" data-width="1080" data-height="1920">
+    <div id="t2-stage">
+    <div id="t2-wrap">
+      <div>
+        <div id="t2-eyebrow">PROTEIN ON A CUT · TARGETS</div>
+        <div id="t2-title">KEPT CLIMBING</div>
+        <div id="t2-stack">
+          <div id="t2-rail"></div>
+          <div id="t2-cards">
+            <div class="t2-card-dim">
+              <div class="k-cyan">MOST DIETERS</div>
+              <div class="row-split">
+                <div class="h-small">BASELINE</div>
+                <div class="n-small">1.9 g/kg</div>
+              </div>
+            </div>
+            <div id="t2-card-hi">
+              <div class="k-gold">LEAN LIFTERS · MAXIMUM RETENTION</div>
+              <div class="h-big">HIGHEST STUDIED</div>
+              <div id="t2-num-row">
+                <div id="t2-num">3.2</div>
+                <div id="t2-unit">g / kg</div>
+              </div>
+              <div id="t2-bar-bg"><div id="t2-bar-fill"></div></div>
+              <div id="t2-note">~1.45 g / lb · Benefit kept climbing to the top of the data</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="t2-cite">Refalo, Trexler &amp; Helms · Strength &amp; Conditioning Journal · 2026</div>
+    </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Soft cross-dissolve in from face & out to dimmer_switch
+    tl.fromTo("#t2-stage", { opacity: 0 }, { opacity: 1, duration: 0.34, ease: "power2.out" }, 0.0);
+    tl.to("#t2-stage", { opacity: 0, duration: 0.28, ease: "power2.in" }, 4.58);
+    tl.fromTo("#t2-rail", { scaleY: 0, transformOrigin: "top center" }, { scaleY: 1, duration: 0.45, ease: "power2.out" }, 0.1);
+    tl.fromTo("#t2-card-hi", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 0.2);
+    // "3.2" spoken at 34.6s - 32.5s = 2.1s
+    tl.fromTo("#t2-num-row", { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.32, ease: "back.out(1.7)" }, 2.02);
+    tl.fromTo("#t2-bar-fill", { scaleX: 0.58 }, { scaleX: 1, duration: 0.75, ease: "power3.out" }, 2.08);
+    tl.fromTo("#t2-note", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 2.8);
+    window.__timelines["tier_two"] = tl;
+  </script>
+</template>

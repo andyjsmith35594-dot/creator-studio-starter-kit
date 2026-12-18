@@ -1,0 +1,123 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      pointer-events: none;
+      font-family: "Montserrat", sans-serif;
+    }
+    #vs-card {
+      position: absolute;
+      left: 56px;
+      top: 84px;
+      width: 580px;
+      background: rgba(32, 32, 32, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-left: 5px solid #C49F4D;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.58);
+      opacity: 0;
+    }
+    #vs-eyebrow {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #E0B060;
+      margin-bottom: 8px;
+    }
+    #vs-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-weight: 700;
+      font-size: 30px;
+      line-height: 1.15;
+      color: #F8F8F8;
+      margin-bottom: 16px;
+    }
+    #vs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .vs-col {
+      padding: 18px 18px;
+      border-radius: 14px;
+      background: #181818;
+    }
+    .vs-col-myth {
+      border: 1.5px solid rgba(225, 29, 46, 0.45);
+    }
+    .vs-col-truth {
+      border: 1.5px solid rgba(196, 159, 77, 0.60);
+      background: #22201A;
+    }
+    .vs-badge {
+      display: inline-block;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .vs-badge-myth {
+      background: rgba(225, 29, 46, 0.2);
+      color: #E11D2E;
+    }
+    .vs-badge-truth {
+      background: rgba(196, 159, 77, 0.25);
+      color: #E0B060;
+    }
+    .vs-num {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 38px;
+      line-height: 1.05;
+      margin-bottom: 6px;
+    }
+    .vs-num-myth {
+      color: #D1D5DB;
+    }
+    .vs-num-truth {
+      color: #F8F8F8;
+    }
+    .vs-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 15px;
+      font-weight: 500;
+      color: #9CA3AF;
+      line-height: 1.3;
+    }
+  </style>
+
+  <div id="root" data-composition-id="vs_card" data-width="1920" data-height="1080">
+    <div id="vs-card">
+      <div id="vs-eyebrow">Head-to-Head Comparison</div>
+      <div id="vs-title">Claim vs. Evidence</div>
+      <div id="vs-grid">
+        <div class="vs-col vs-col-myth">
+          <div class="vs-badge vs-badge-myth">Conventional</div>
+          <div class="vs-num vs-num-myth">1.6 <span style="font-size: 20px; color: #9CA3AF;">g/kg</span></div>
+          <div class="vs-label">Plateau assumption</div>
+        </div>
+        <div class="vs-col vs-col-truth">
+          <div class="vs-badge vs-badge-truth">New Evidence</div>
+          <div class="vs-num vs-num-truth">3.2 <span style="font-size: 20px; color: #E0B060;">g/kg</span></div>
+          <div class="vs-label">Linear preservation</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#vs-card", { opacity: 0, x: -24, scale: 0.98 }, { opacity: 1, x: 0, scale: 1.0, duration: 0.36, ease: "power3.out" }, 0.0);
+    tl.to("#vs-card", { opacity: 0, x: -16, duration: 0.28, ease: "power2.in" }, 4.72);
+    window.__timelines["vs_card"] = tl;
+  </script>
+</template>

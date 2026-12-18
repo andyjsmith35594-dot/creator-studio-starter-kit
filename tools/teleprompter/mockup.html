@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Black Flag Teleprompter — Visual Redesign Mockup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Black Flag Performance design tokens */
+      --bg-canvas: #121212;
+      --bg-window: rgba(24, 24, 24, 0.94);
+      --bg-surface: #202020;
+      --bg-elevated: #282828;
+      --bg-hover: rgba(255, 255, 255, 0.07);
+      --bg-active: rgba(196, 159, 77, 0.14);
+
+      --text-primary: #f8f8f8;
+      --text-secondary: #b5bcc7;
+      --text-muted: #8b93a0;
+
+      --accent-gold: #c49f4d;
+      --accent-gold-bright: #e0b060;
+      --accent-cyan: #88e0f8;
+      --accent-red: #e11d2e;
+
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.15);
+
+      /* Strict 3-size UI typography scale */
+      --text-sm: 0.8125rem;   /* 13px */
+      --text-base: 0.875rem;  /* 14px */
+      --text-title: 0.9375rem; /* 15px */
+
+      /* Teleprompter dynamic controls */
+      --prompter-size: 32px;
+      --prompter-width: 74%;
+      --prompter-opacity: 0.94;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --t-fast: 160ms;
+      --t-med: 220ms;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      color-scheme: dark;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: var(--text-base);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---- Preview Workbench Header ---- */
+    .preview-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(900px 420px at 50% 0%, rgba(196, 159, 77, 0.06), transparent 70%),
+        var(--bg-canvas);
+    }
+
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--hairline);
+      background: rgba(18, 18, 18, 0.88);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .preview-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid rgba(196, 159, 77, 0.35);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .preview-title {
+      font-size: var(--text-title);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .preview-subtitle {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn[aria-selected="true"] {
+      background: var(--accent-gold);
+      color: #141414;
+      font-weight: 600;
+    }
+
+    .preview-hint {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .kbd {
+      font-family: "JetBrains Mono", monospace;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 5px;
+      padding: 1px 6px;
+    }
+
+    /* ---- Simulated MacBook Desktop Canvas ---- */
+    .stage-canvas {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 24px 48px;
+      position: relative;
+    }
+
+    /* Simulated MacBook Notch to prove alignment */
+    .macbook-notch {
+      width: 176px;
+      height: 26px;
+      background: #070707;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: none;
+    }
+
+    .lens-ring {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #3a4f7a 0%, #101624 65%, #050505 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .notch-label {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    /* ---- Redesigned Teleprompter Window ---- */
+    .tp-window {
+      width: 100%;
+      max-width: 820px;
+      border-radius: 14px;
+      border: 1px solid var(--hairline-strong);
+      background: rgba(24, 24, 24, var(--prompter-opacity));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.62);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: max-width var(--t-med) var(--ease-out);
+      position: relative;
+    }
+
+    .tp-window.view-studio {
+      max-width: 960px;
+    }
+
+    .tp-window.view-mobile {
+      display: none;
+    }
+
+    /* ---- Top Bar (Calm, Zero Button Wall) ---- */
+    .tp-topbar {
+      height: 46px;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .tp-top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .window-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .win-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      opacity: 0.85;
+      transition: opacity var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+    }
+
+    .win-dot:hover {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    .win-dot.close { background: #ff5f57; }
+    .win-dot.min { background: #febc2e; }
+
+    .tp-mode-seg {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--hairline);
+      border-radius: 7px;
+      padding: 2px;
+    }
+
+    .tp-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+    }
+
+    .tp-mode-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tp-mode-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Center eyeline anchor + script name */
+    .tp-top-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .lens-anchor {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    .script-picker-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      max-width: 240px;
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+    }
+
+    .script-picker-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .script-picker-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Right icon cluster — borderless SVG icons instead of 7 bordered pills */
+    .tp-top-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px;
+    }
+
+    .tool-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--hairline-strong);
+      margin: 0 6px;
+    }
+
+    .icon-action {
+      height: 30px;
+      min-width: 30px;
+      padding: 0 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+    }
+
+    .icon-action:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .icon-action.is-active {
+      background: var(--bg-active);
+      color: var(--accent-gold-bright);
+    }
+
+    .icon-action.qt-launch {
+      color: var(--accent-gold-bright);
+    }
+
+    .icon-action.qt-launch:hover {
+      background: rgba(196, 159, 77, 0.16);
+    }
+
+    .icon-action svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* ---- Reading Stage ---- */
+    .tp-stage {
+      position: relative;
+      height: 296px;
+      overflow: hidden;
+      cursor: pointer;
+      background: linear-gradient(
+        180deg,
+        rgba(24, 24, 24, 0.96) 0%,
+        rgba(24, 24, 24, 0) 20%,
+        rgba(24, 24, 24, 0) 76%,
+        rgba(24, 24, 24, 0.98) 100%
+      );
+    }
+
+    /* Subtle eyeline horizon guide (keeps eyes locked to webcam) */
+    .eyeline-guide {
+      position: absolute;
+      top: 74px;
+      left: 0;
+      right: 0;
+      height: 54px;
+      pointer-events: none;
+      z-index: 4;
+      border-top: 1px solid rgba(196, 159, 77, 0.22);
+      border-bottom: 1px solid rgba(196, 159, 77, 0.22);
+      background: rgba(196, 159, 77, 0.035);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+    }
+
+    .eyeline-tick {
+      width: 10px;
+      height: 2px;
+      background: var(--accent-gold);
+      border-radius: 2px;
+      opacity: 0.9;
+    }
+
+    /* Subtle voice status readout (no glowing pill clutter) */
+    .voice-readout {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .voice-indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      opacity: 0.9;
+    }
+
+    .voice-readout.is-paused .voice-indicator {
+      background: var(--text-muted);
+      opacity: 0.5;
+    }
+
+    .tp-scroll {
+      height: 100%;
+      overflow-y: auto;
+      padding: 76px 28px 180px;
+      scrollbar-width: none;
+    }
+
+    .tp-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tp-text {
+      width: var(--prompter-width);
+      margin: 0 auto;
+      font-size: var(--prompter-size);
+      line-height: 1.48;
+      font-weight: 500;
+      letter-spacing: -0.012em;
+      color: var(--text-primary);
+    }
+
+    .tp-section {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.44em;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--accent-cyan);
+      margin-top: 1.15em;
+      margin-bottom: 0.35em;
+    }
+
+    .tp-section:first-child {
+      margin-top: 0;
+    }
+
+    .tp-cue {
+      display: inline-block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.43em;
+      font-weight: 500;
+      color: var(--accent-gold-bright);
+      background: rgba(196, 159, 77, 0.12);
+      border-left: 2px solid var(--accent-gold);
+      padding: 2px 8px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin: 0 4px 2px 0;
+    }
+
+    .tp-line {
+      margin-bottom: 0.65em;
+    }
+
+    .tp-line.is-spoken {
+      color: rgba(248, 248, 248, 0.34);
+      transition: color var(--t-med) var(--ease-out);
+    }
+
+    .tp-divider {
+      border: none;
+      height: 1px;
+      background: var(--hairline);
+      margin: 0.9em 0;
+    }
+
+    /* ---- Progress Hairline ---- */
+    .progress-track {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 18%;
+      background: var(--accent-gold);
+      transition: width 120ms linear;
+    }
+
+    /* ---- Transport & Controls Bar ---- */
+    .tp-controls {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--hairline);
+    }
+
+    .ctrl-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      height: 32px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 7px;
+      background: var(--accent-gold);
+      color: #141414;
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-gold-bright);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary.is-running {
+      background: var(--accent-cyan);
+      color: #10161c;
+    }
+
+    .btn-primary svg {
+      width: 13px;
+      height: 13px;
+      fill: currentColor;
+    }
+
+    .time-readout {
+      font-family: "JetBrains Mono", monospace;
+      font-size: var(--text-sm);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      padding-left: 4px;
+    }
+
+    .ctrl-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .mic-meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .mic-bar {
+      width: 56px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .mic-fill {
+      width: 48%;
+      height: 100%;
+      background: var(--accent-cyan);
+      border-radius: 99px;
+      transition: width 140ms var(--ease-out);
+    }
+
+    .slider-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .slider-field input[type="range"] {
+      width: 68px;
+      accent-color: var(--accent-gold);
+      cursor: pointer;
+    }
+
+    .slider-val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: var(--text-sm);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      min-width: 32px;
+      text-align: right;
+    }
+
+    /* ---- Studio Webcam Panel (shown in Studio Mode) ---- */
+    .studio-panel {
+      display: none;
+      border-top: 1px solid var(--hairline);
+      background: #141414;
+    }
+
+    .tp-window.view-studio .studio-panel {
+      display: block;
+    }
+
+    .studio-bar {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--bg-surface);
+    }
+
+    .studio-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .select-clean {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      cursor: pointer;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .switch-label input {
+      accent-color: var(--accent-gold);
+    }
+
+    .btn-record {
+      height: 32px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 7px;
+      background: var(--accent-red);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: opacity var(--t-fast) var(--ease-out);
+    }
+
+    .btn-record:hover {
+      opacity: 0.9;
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    .webcam-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      max-height: 380px;
+      width: 100%;
+      background:
+        radial-gradient(circle at 50% 38%, #2a2a2a 0%, #151515 62%, #0e0e0e 100%);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    /* Clean framing guide without ALL-CAPS pill clutter */
+    .shorts-crop-frame {
+      height: 100%;
+      aspect-ratio: 9 / 16;
+      border-left: 1px dashed rgba(196, 159, 77, 0.55);
+      border-right: 1px dashed rgba(196, 159, 77, 0.55);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 10px;
+    }
+
+    .crop-meta {
+      font-family: "JetBrains Mono", monospace;
+      font-size: var(--text-sm);
+      color: var(--accent-gold-bright);
+      text-align: center;
+    }
+
+    .chin-guide {
+      border-top: 1px solid rgba(136, 224, 248, 0.55);
+      padding-top: 6px;
+      margin-bottom: 58px;
+      font-size: var(--text-sm);
+      color: var(--accent-cyan);
+      text-align: center;
+    }
+
+    .speaker-silhouette {
+      position: absolute;
+      bottom: 0;
+      width: 190px;
+      height: 250px;
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    /* ---- iPhone Companion Mockup (390px frame) ---- */
+    .mobile-wrap {
+      display: none;
+      width: 100%;
+      justify-content: center;
+      padding-top: 16px;
+    }
+
+    .mobile-wrap.is-visible {
+      display: flex;
+    }
+
+    .iphone-frame {
+      width: 390px;
+      max-width: 100%;
+      height: 760px;
+      border-radius: 36px;
+      border: 1px solid var(--hairline-strong);
+      background: #181818;
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .iphone-top {
+      padding: 16px 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--bg-surface);
+    }
+
+    .iphone-title {
+      font-size: var(--text-title);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .iphone-status {
+      font-family: "JetBrains Mono", monospace;
+      font-size: var(--text-sm);
+      color: var(--accent-cyan);
+    }
+
+    .iphone-stage {
+      flex: 1;
+      padding: 28px 22px;
+      overflow-y: auto;
+      position: relative;
+      scrollbar-width: none;
+    }
+
+    .iphone-stage::-webkit-scrollbar {
+      display: none;
+    }
+
+    .iphone-stage .tp-text {
+      width: 100%;
+      font-size: 26px;
+      line-height: 1.46;
+    }
+
+    .iphone-controls {
+      padding: 14px 18px 22px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .iphone-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* ---- Dropdown / Settings Popover ---- */
+    .popover {
+      position: absolute;
+      top: 52px;
+      right: 14px;
+      width: 272px;
+      background: #202020;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+      z-index: 30;
+      display: none;
+    }
+
+    .popover.open {
+      display: block;
+    }
+
+    .popover-head {
+      font-size: var(--text-title);
+      font-weight: 600;
+      color: var(--text-primary);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .popover-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+    }
+
+    /* ---- Compact Change Notes Below Stage ---- */
+    .notes-strip {
+      width: 100%;
+      max-width: 820px;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .note-col h2 {
+      font-size: var(--text-title);
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .note-col p {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 780px) {
+      .preview-bar {
+        flex-wrap: wrap;
+        padding: 12px 16px;
+      }
+
+      .preview-hint,
+      .preview-subtitle {
+        display: none;
+      }
+
+      .stage-canvas {
+        padding: 0 12px 32px;
+      }
+
+      .tp-topbar {
+        grid-template-columns: auto 1fr auto;
+        padding: 0 10px;
+      }
+
+      .notes-strip {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-shell">
+    <!-- Preview Mode Switcher -->
+    <header class="preview-bar">
+      <div class="preview-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M3 2.5v11M3 3h8.5l-1.8 3 1.8 3H3" stroke="#c49f4d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <span class="preview-title">Black Flag Teleprompter</span>
+        <span class="preview-subtitle">Visual redesign mockup (non-destructive preview)</span>
+      </div>
+
+      <div class="segmented" role="tablist" aria-label="Preview view">
+        <button class="seg-btn" data-view="notch" aria-selected="true">Notch mode</button>
+        <button class="seg-btn" data-view="studio" aria-selected="false">Studio mode</button>
+        <button class="seg-btn" data-view="mobile" aria-selected="false">iPhone companion</button>
+      </div>
+
+      <div class="preview-hint">Press <span class="kbd">Space</span> to test scroll</div>
+    </header>
+
+    <main class="stage-canvas">
+      <!-- Simulated MacBook Webcam Notch -->
+      <div id="macbook-notch" class="macbook-notch" aria-hidden="true">
+        <span class="lens-ring"></span>
+        <span class="notch-label">Camera</span>
+      </div>
+
+      <!-- Desktop Teleprompter Window -->
+      <section id="tp-window" class="tp-window" aria-label="Teleprompter workspace">
+        <div class="tp-topbar">
+          <div class="tp-top-left">
+            <div class="window-dots" aria-hidden="true">
+              <span class="win-dot close"></span>
+              <span class="win-dot min"></span>
+            </div>
+
+            <div class="tp-mode-seg" role="tablist" aria-label="Window mode">
+              <button class="tp-mode-btn active" data-win-mode="notch">Notch</button>
+              <button class="tp-mode-btn" data-win-mode="studio">Studio</button>
+            </div>
+          </div>
+
+          <div class="tp-top-center">
+            <span class="lens-anchor" title="Look directly above here at your camera"></span>
+            <button id="btn-script-picker" class="script-picker-btn" type="button" title="Switch script">
+              <span class="script-picker-label">protein-per-meal-sample.md</span>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M4.5 6.5L8 10l3.5-3.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="tp-top-right">
+            <button class="icon-action qt-launch" type="button" title="Open QuickTime Player">
+              <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" /><circle cx="8" cy="8" r="2.2" fill="currentColor" stroke="none" /></svg>
+              <span>QuickTime</span>
+            </button>
+
+            <span class="tool-divider" aria-hidden="true"></span>
+
+            <button class="icon-action" type="button" title="Snap under MacBook notch" aria-label="Snap under notch">
+              <svg viewBox="0 0 16 16"><path d="M3 3h10M8 13V6M5.2 8.5L8 5.7l2.8 2.8" /></svg>
+            </button>
+
+            <button class="icon-action" type="button" data-open-mobile title="iPhone Companion QR" aria-label="iPhone Companion">
+              <svg viewBox="0 0 16 16"><rect x="4.5" y="1.8" width="7" height="12.4" rx="1.6" /><line x1="7.2" y1="11.8" x2="8.8" y2="11.8" /></svg>
+            </button>
+
+            <button id="btn-pin" class="icon-action is-active" type="button" title="Always on top" aria-label="Pin window">
+              <svg viewBox="0 0 16 16"><path d="M9.5 2.5l4 4-2 2 .5 3.5-3-3-3.5 3.5L3 10l3.5-3.5-3-3L7 4l2.5-1.5z" /></svg>
+            </button>
+
+            <button id="btn-stealth" class="icon-action" type="button" title="Hide from screen recordings" aria-label="Stealth mode">
+              <svg viewBox="0 0 16 16"><path d="M2 8s2.3-4 6-4 6 4 6 4-2.3 4-6 4-6-4-6-4z" /><circle cx="8" cy="8" r="1.7" /></svg>
+            </button>
+
+            <button id="btn-settings" class="icon-action" type="button" title="Settings" aria-label="Settings">
+              <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2" /><path d="M8 2.2v1.4M8 12.4v1.4M2.2 8h1.4M12.4 8h1.4M3.9 3.9l1 1M11.1 11.1l1 1M12.1 3.9l-1 1M4.9 11.1l-1 1" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Settings Popover -->
+        <div id="settings-popover" class="popover" role="dialog" aria-label="Teleprompter settings">
+          <div class="popover-head">Teleprompter settings</div>
+          <label class="popover-row">
+            <span>3-2-1 countdown</span>
+            <input type="checkbox" checked />
+          </label>
+          <label class="popover-row">
+            <span>Mirror text (glass rig)</span>
+            <input type="checkbox" />
+          </label>
+          <label class="popover-row">
+            <span>Dim spoken lines</span>
+            <input type="checkbox" checked />
+          </label>
+          <label class="popover-row">
+            <span>Line spacing</span>
+            <select class="select-clean">
+              <option>Tight (1.35)</option>
+              <option selected>Balanced (1.48)</option>
+              <option>Airy (1.68)</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Reading Viewport -->
+        <div id="tp-stage" class="tp-stage" title="Click or press Space to Play / Pause">
+          <div class="eyeline-guide" aria-hidden="true">
+            <span class="eyeline-tick"></span>
+            <span class="eyeline-tick"></span>
+          </div>
+
+          <div id="voice-readout" class="voice-readout is-paused">
+            <span class="voice-indicator"></span>
+            <span id="voice-status">VoiceTrack ready</span>
+          </div>
+
+          <div id="tp-scroll" class="tp-scroll">
+            <div id="tp-text" class="tp-text">
+              <div class="tp-section"># HOOK</div>
+              <p class="tp-line is-spoken">
+                <span class="tp-cue">TEXT HOOK: 30G PROTEIN CAP?</span>
+                Does your body actually waste protein once you pass 30 grams in a single meal?
+                <span class="tp-cue">PAUSE</span>
+              </p>
+              <hr class="tp-divider" />
+
+              <div class="tp-section"># INTRIGUE</div>
+              <p class="tp-line">
+                If you've ever tried to split dinner into two tiny meals just so you wouldn't lose your gains, you're not alone.
+              </p>
+              <hr class="tp-divider" />
+
+              <div class="tp-section"># THE STUDY</div>
+              <p class="tp-line">
+                <span class="tp-cue">STUDY CARD: Trommelen et al., Cell Reports Medicine 2023 · n=36</span>
+                In 2023, researchers had 36 healthy, active young men finish a full-body lifting session and drink either 0, 25, or 100 grams of milk protein.
+              </p>
+              <hr class="tp-divider" />
+
+              <div class="tp-section"># THE DATA</div>
+              <p class="tp-line">
+                <span class="tp-cue">CHART: 0g vs. 25g vs. 100g milk protein over 12 hrs</span>
+                The 100-gram group didn't waste the extra protein.
+                <span class="tp-cue">PUNCH IN</span>
+                Their muscle-building response was both larger and lasted past 12 hours, with minimal amino acid oxidation.
+                <span class="tp-cue">PAUSE</span>
+                One honest caveat: this was a single-session study in young men using milk protein, not a 12-week muscle-growth trial.
+              </p>
+              <hr class="tp-divider" />
+
+              <div class="tp-section"># TAKEAWAY</div>
+              <p class="tp-line">
+                <span class="tp-cue">B-ROLL: High-protein dinner plate</span>
+                The practical win is simple. Stop stressing over a 30-gram cap per meal. Focus on hitting your daily protein total in a schedule that fits your life.
+              </p>
+              <hr class="tp-divider" />
+
+              <div class="tp-section"># EXIT</div>
+              <p class="tp-line">
+                Next time you hear a strict meal-timing rule at the gym, ask where the data came from. Then drop one in the comments you want us to fact-check next.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scrubber -->
+        <div id="progress-track" class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <!-- Transport & Sliders -->
+        <div class="tp-controls">
+          <div class="ctrl-left">
+            <button id="btn-play" class="btn-primary" type="button">
+              <svg id="play-icon" viewBox="0 0 16 16"><path d="M4 3l9 5-9 5V3z" /></svg>
+              <span id="play-label">Listen</span>
+            </button>
+
+            <div class="tp-mode-seg" role="tablist" aria-label="Scroll mode">
+              <button class="tp-mode-btn active" data-scroll-mode="voice">Voice</button>
+              <button class="tp-mode-btn" data-scroll-mode="auto">Auto</button>
+            </div>
+
+            <button id="btn-reset" class="icon-action" type="button" title="Reset to top" aria-label="Reset">
+              <svg viewBox="0 0 16 16"><path d="M3.5 8a4.5 4.5 0 1 0 1.2-3.1L3 6.5M3 3v3.5h3.5" /></svg>
+            </button>
+
+            <span id="time-readout" class="time-readout">0:11 / 1:04</span>
+          </div>
+
+          <div class="ctrl-right">
+            <div id="mic-wrap" class="mic-meter-wrap">
+              <span>Mic</span>
+              <div class="mic-bar"><div id="mic-fill" class="mic-fill"></div></div>
+            </div>
+
+            <label id="wpm-wrap" class="slider-field hidden">
+              <span>WPM</span>
+              <input id="slider-wpm" type="range" min="90" max="220" step="5" value="150" />
+              <span id="val-wpm" class="slider-val">150</span>
+            </label>
+
+            <label class="slider-field">
+              <span>Size</span>
+              <input id="slider-size" type="range" min="22" max="48" step="2" value="32" />
+              <span id="val-size" class="slider-val">32</span>
+            </label>
+
+            <label class="slider-field">
+              <span>Width</span>
+              <input id="slider-width" type="range" min="50" max="95" step="5" value="74" />
+              <span id="val-width" class="slider-val">74%</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Studio Webcam Panel -->
+        <div class="studio-panel">
+          <div class="studio-bar">
+            <div class="studio-group">
+              <select class="select-clean" aria-label="Camera">
+                <option>FaceTime HD Camera</option>
+                <option>Continuity Camera (iPhone)</option>
+              </select>
+              <select class="select-clean" aria-label="Microphone">
+                <option>Shure MV7 USB</option>
+                <option>MacBook Pro Microphone</option>
+              </select>
+            </div>
+
+            <div class="studio-group">
+              <select class="select-clean" aria-label="Framing guide">
+                <option selected>Guide: 9:16 Shorts</option>
+                <option>Guide: Rule of thirds</option>
+                <option>Guide: Off</option>
+              </select>
+              <label class="switch-label">
+                <input type="checkbox" checked />
+                <span>Mirror preview</span>
+              </label>
+              <label class="switch-label">
+                <input type="checkbox" checked />
+                <span>Sync scroll</span>
+              </label>
+              <button class="btn-record" type="button">
+                <span class="rec-dot"></span>
+                <span>Record</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="webcam-stage">
+            <svg class="speaker-silhouette" viewBox="0 0 200 260" fill="none" aria-hidden="true">
+              <circle cx="100" cy="76" r="42" fill="#f8f8f8" />
+              <path d="M24 260c6-58 34-94 76-94s70 36 76 94H24z" fill="#f8f8f8" />
+            </svg>
+            <div class="shorts-crop-frame">
+              <span class="crop-meta">9:16 Shorts frame</span>
+              <div class="chin-guide">Caption safe line (below chin)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- iPhone Companion Preview -->
+      <div id="mobile-wrap" class="mobile-wrap">
+        <section class="iphone-frame" aria-label="iPhone companion teleprompter">
+          <div class="iphone-top">
+            <span class="iphone-title">Black Flag Prompter</span>
+            <span class="iphone-status">Connected</span>
+          </div>
+
+          <div class="iphone-stage">
+            <div class="tp-text">
+              <div class="tp-section"># HOOK</div>
+              <p class="tp-line is-spoken">
+                <span class="tp-cue">TEXT HOOK: 30G PROTEIN CAP?</span>
+                Does your body actually waste protein once you pass 30 grams in a single meal?
+              </p>
+              <hr class="tp-divider" />
+              <div class="tp-section"># INTRIGUE</div>
+              <p class="tp-line">
+                If you've ever tried to split dinner into two tiny meals just so you wouldn't lose your gains, you're not alone.
+              </p>
+              <hr class="tp-divider" />
+              <div class="tp-section"># THE STUDY</div>
+              <p class="tp-line">
+                <span class="tp-cue">STUDY CARD: Trommelen et al. 2023</span>
+                In 2023, researchers had 36 healthy, active young men finish a full-body lifting session and drink either 0, 25, or 100 grams of milk protein.
+              </p>
+            </div>
+          </div>
+
+          <div class="iphone-controls">
+            <div class="iphone-row">
+              <button class="btn-primary" type="button">
+                <svg viewBox="0 0 16 16"><path d="M4 3l9 5-9 5V3z" /></svg>
+                <span>Start scroll</span>
+              </button>
+              <span class="time-readout">0:11 / 1:04</span>
+            </div>
+            <div class="iphone-row">
+              <label class="slider-field">
+                <span>Size</span>
+                <input type="range" min="20" max="42" value="26" />
+                <span class="slider-val">26</span>
+              </label>
+              <label class="slider-field">
+                <span>WPM</span>
+                <input type="range" min="100" max="200" value="150" />
+                <span class="slider-val">150</span>
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Concise Summary of Visual Changes -->
+      <section class="notes-strip" aria-label="Redesign highlights">
+        <div class="note-col">
+          <h2>Quieter top bar</h2>
+          <p>Replaces seven bordered pill buttons and mixed emojis with uniform inline SVG icons, a centered lens anchor, and a single gold QuickTime launch action.</p>
+        </div>
+        <div class="note-col">
+          <h2>Zero visual jitter</h2>
+          <p>Enforces 13px minimum UI legibility, sentence-case labels, and tabular numerals on timers and sliders so numbers stay locked while scrolling.</p>
+        </div>
+        <div class="note-col">
+          <h2>Eyes stay on the script</h2>
+          <p>Replaces glowing dots and bordered badges with clean 1px hairlines, a restrained gold eyeline band, and left-accented gold cue tags for H.I.D.E. beats.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const tpWindow = document.getElementById('tp-window');
+    const mobileWrap = document.getElementById('mobile-wrap');
+    const macbookNotch = document.getElementById('macbook-notch');
+    const previewTabs = document.querySelectorAll('.seg-btn[data-view]');
+    const winModeBtns = document.querySelectorAll('.tp-mode-btn[data-win-mode]');
+    const scrollModeBtns = document.querySelectorAll('.tp-mode-btn[data-scroll-mode]');
+    const settingsBtn = document.getElementById('btn-settings');
+    const settingsPopover = document.getElementById('settings-popover');
+    const pinBtn = document.getElementById('btn-pin');
+    const stealthBtn = document.getElementById('btn-stealth');
+
+    const tpScroll = document.getElementById('tp-scroll');
+    const progressFill = document.getElementById('progress-fill');
+    const btnPlay = document.getElementById('btn-play');
+    const playLabel = document.getElementById('play-label');
+    const btnReset = document.getElementById('btn-reset');
+    const voiceReadout = document.getElementById('voice-readout');
+    const voiceStatus = document.getElementById('voice-status');
+    const micWrap = document.getElementById('mic-wrap');
+    const wpmWrap = document.getElementById('wpm-wrap');
+    const micFill = document.getElementById('mic-fill');
+
+    const sliderSize = document.getElementById('slider-size');
+    const valSize = document.getElementById('val-size');
+    const sliderWidth = document.getElementById('slider-width');
+    const valWidth = document.getElementById('val-width');
+    const sliderWpm = document.getElementById('slider-wpm');
+    const valWpm = document.getElementById('val-wpm');
+
+    let isRunning = false;
+    let rafId = null;
+    let scrollMode = 'voice';
+    let lastTime = 0;
+
+    function setView(view) {
+      previewTabs.forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+      winModeBtns.forEach(b => b.classList.toggle('active', b.dataset.winMode === view));
+
+      if (view === 'mobile') {
+        tpWindow.classList.add('view-mobile');
+        macbookNotch.classList.add('hidden');
+        mobileWrap.classList.add('is-visible');
+      } else {
+        tpWindow.classList.remove('view-mobile');
+        macbookNotch.classList.remove('hidden');
+        mobileWrap.classList.remove('is-visible');
+        tpWindow.classList.toggle('view-studio', view === 'studio');
+      }
+    }
+
+    previewTabs.forEach(btn => btn.addEventListener('click', () => setView(btn.dataset.view)));
+    winModeBtns.forEach(btn => btn.addEventListener('click', () => setView(btn.dataset.winMode)));
+    document.querySelector('[data-open-mobile]').addEventListener('click', () => setView('mobile'));
+
+    scrollModeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        scrollMode = btn.dataset.scrollMode;
+        scrollModeBtns.forEach(b => b.classList.toggle('active', b === btn));
+        micWrap.classList.toggle('hidden', scrollMode !== 'voice');
+        wpmWrap.classList.toggle('hidden', scrollMode !== 'auto');
+        playLabel.textContent = isRunning ? 'Pause' : (scrollMode === 'voice' ? 'Listen' : 'Play');
+        voiceStatus.textContent = scrollMode === 'voice'
+          ? (isRunning ? 'VoiceTrack listening' : 'VoiceTrack ready')
+          : (isRunning ? 'Auto-scroll active' : 'Auto-scroll ready');
+      });
+    });
+
+    function updateProgress() {
+      const max = tpScroll.scrollHeight - tpScroll.clientHeight;
+      const pct = max > 0 ? Math.min(100, Math.max(0, (tpScroll.scrollTop / max) * 100)) : 0;
+      progressFill.style.width = `${Math.max(4, pct)}%`;
+    }
+
+    function step(ts) {
+      if (!isRunning) return;
+      if (!lastTime) lastTime = ts;
+      const dt = (ts - lastTime) / 1000;
+      lastTime = ts;
+
+      const pxPerSec = (Number(sliderWpm.value) / 150) * 34;
+      tpScroll.scrollTop += pxPerSec * dt;
+      updateProgress();
+
+      if (scrollMode === 'voice') {
+        micFill.style.width = `${28 + Math.round(Math.abs(Math.sin(ts / 220)) * 54)}%`;
+      }
+
+      if (tpScroll.scrollTop >= tpScroll.scrollHeight - tpScroll.clientHeight - 2) {
+        togglePlay(false);
+        return;
+      }
+      rafId = requestAnimationFrame(step);
+    }
+
+    function togglePlay(forceState) {
+      isRunning = typeof forceState === 'boolean' ? forceState : !isRunning;
+      btnPlay.classList.toggle('is-running', isRunning);
+      voiceReadout.classList.toggle('is-paused', !isRunning);
+      playLabel.textContent = isRunning ? 'Pause' : (scrollMode === 'voice' ? 'Listen' : 'Play');
+      voiceStatus.textContent = scrollMode === 'voice'
+        ? (isRunning ? 'VoiceTrack listening' : 'VoiceTrack ready')
+        : (isRunning ? 'Auto-scroll active' : 'Auto-scroll ready');
+
+      if (isRunning) {
+        lastTime = 0;
+        rafId = requestAnimationFrame(step);
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+      }
+    }
+
+    btnPlay.addEventListener('click', () => togglePlay());
+    document.getElementById('tp-stage').addEventListener('click', () => togglePlay());
+    btnReset.addEventListener('click', () => {
+      togglePlay(false);
+      tpScroll.scrollTop = 0;
+      updateProgress();
+    });
+
+    sliderSize.addEventListener('input', () => {
+      document.documentElement.style.setProperty('--prompter-size', `${sliderSize.value}px`);
+      valSize.textContent = sliderSize.value;
+    });
+
+    sliderWidth.addEventListener('input', () => {
+      document.documentElement.style.setProperty('--prompter-width', `${sliderWidth.value}%`);
+      valWidth.textContent = `${sliderWidth.value}%`;
+    });
+
+    sliderWpm.addEventListener('input', () => {
+      valWpm.textContent = sliderWpm.value;
+    });
+
+    settingsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = settingsPopover.classList.toggle('open');
+      settingsBtn.classList.toggle('is-active', open);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!settingsPopover.contains(e.target) && e.target !== settingsBtn) {
+        settingsPopover.classList.remove('open');
+        settingsBtn.classList.remove('is-active');
+      }
+    });
+
+    pinBtn.addEventListener('click', () => pinBtn.classList.toggle('is-active'));
+    stealthBtn.addEventListener('click', () => stealthBtn.classList.toggle('is-active'));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    tpScroll.addEventListener('scroll', updateProgress);
+  </script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#101010" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <title>Black Flag Teleprompter · iPhone</title>
+  <link rel="stylesheet" href="/mobile.css" />
+</head>
+<body>
+  <div id="app" class="app mode-prompter">
+    <!-- Full-bleed iPhone Front Camera (active in Camera mode) -->
+    <video id="cam-video" class="cam-video hidden mirrored" autoplay playsinline muted></video>
+
+    <!-- Top Safe-Area Bar (sits right under Dynamic Island / Notch) -->
+    <header class="topbar">
+      <div class="mode-tabs" role="tablist">
+        <button id="tab-prompter" class="tab-btn active">Prompter</button>
+        <button id="tab-camera" class="tab-btn">Camera + Prompter</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-scripts" class="chip-btn">Scripts</button>
+        <button id="btn-settings" class="chip-btn">⚙</button>
+      </div>
+    </header>
+
+    <!-- Teleprompter Viewport (anchored directly under the front lens) -->
+    <main id="stage" class="stage">
+      <div class="eyeline-band" aria-hidden="true">
+        <span class="eyeline-arrow">▶</span>
+        <span class="eyeline-arrow">◀</span>
+      </div>
+
+      <div id="voice-pill" class="voice-pill hidden" aria-live="polite">
+        <span class="voice-dot"></span>
+        <span id="voice-status">Ready</span>
+        <span id="voice-heard" class="voice-heard"></span>
+      </div>
+
+      <div id="scroll-box" class="scroll-box">
+        <div id="script-text" class="script-text dim-spoken beat-breaks"></div>
+      </div>
+
+      <div id="countdown" class="countdown hidden">
+        <span id="countdown-num">3</span>
+      </div>
+    </main>
+
+    <!-- Progress Bar -->
+    <div id="progress-track" class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <!-- Bottom Thumb Controls -->
+    <footer class="controls">
+      <div class="controls-row top-row">
+        <div class="scroll-mode-pill">
+          <button id="mode-voice" class="sm-btn active">🎙 Voice</button>
+          <button id="mode-auto" class="sm-btn">⏱ Auto</button>
+        </div>
+
+        <div id="mic-meter" class="mic-meter">
+          <div id="mic-fill" class="mic-fill"></div>
+        </div>
+
+        <div id="wpm-wrap" class="wpm-wrap hidden">
+          <input id="slider-wpm" type="range" min="70" max="240" step="5" value="145" />
+          <span id="val-wpm">145</span>
+        </div>
+
+        <span id="conn-badge" class="conn-badge">Connecting…</span>
+      </div>
+
+      <div class="controls-row main-row">
+        <button id="btn-reset" class="round-btn" title="Reset to top">↺</button>
+        <button id="btn-listen" class="primary-btn">▶ Listen</button>
+        <button id="btn-record" class="record-btn hidden">● Rec</button>
+        <span id="rec-timer" class="rec-timer hidden">00:00</span>
+      </div>
+    </footer>
+
+    <!-- Scripts & Editor Sheet -->
+    <div id="sheet-scripts" class="sheet hidden">
+      <div class="sheet-card">
+        <div class="sheet-header">
+          <strong>Scripts</strong>
+          <button id="close-scripts" class="chip-btn">Done</button>
+        </div>
+        <div class="sheet-section">
+          <div class="sheet-label">Workspace Scripts (Mac)</div>
+          <div id="workspace-list" class="workspace-list"></div>
+        </div>
+        <div class="sheet-section grow">
+          <div class="sheet-label-row">
+            <span class="sheet-label">Edit Current Script</span>
+            <button id="btn-beat-breaks" class="chip-btn">+ Beat Breaks</button>
+          </div>
+          <textarea id="script-editor" class="script-editor" placeholder="Paste or edit your script…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Sheet -->
+    <div id="sheet-settings" class="sheet hidden">
+      <div class="sheet-card compact">
+        <div class="sheet-header">
+          <strong>Settings</strong>
+          <button id="close-settings" class="chip-btn">Done</button>
+        </div>
+
+        <div class="setting-row">
+          <span>VoiceTrack Engine</span>
+          <select id="sel-engine" class="select-input">
+            <option value="mac" selected>Mac Whisper (Offline · Works w/ Camera)</option>
+            <option value="safari">iPhone Safari Speech (Prompter-only)</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <span>Font Size (<strong id="val-size">30</strong>px)</span>
+          <input id="slider-size" type="range" min="20" max="52" step="2" value="30" />
+        </div>
+
+        <div class="setting-row">
+          <span>Prompter Opacity (<strong id="val-opacity">68</strong>%)</span>
+          <input id="slider-opacity" type="range" min="25" max="95" step="5" value="68" />
+        </div>
+
+        <label class="setting-row">
+          <span>3-2-1 Countdown</span>
+          <input id="chk-countdown" type="checkbox" checked />
+        </label>
+
+        <label class="setting-row">
+          <span>Dim Spoken Words</span>
+          <input id="chk-dim" type="checkbox" checked />
+        </label>
+
+        <label class="setting-row">
+          <span>Show Live Heard Words</span>
+          <input id="chk-heard" type="checkbox" checked />
+        </label>
+
+        <label class="setting-row">
+          <span>Mirror Text (Glass Rig)</span>
+          <input id="chk-mirror" type="checkbox" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Post-Recording Save Sheet -->
+    <div id="sheet-save" class="sheet hidden">
+      <div class="sheet-card compact">
+        <div class="sheet-header">
+          <strong>Clip Ready</strong>
+          <button id="close-save" class="chip-btn">Discard</button>
+        </div>
+        <p id="save-info" class="save-info">Recorded clip ready to save.</p>
+        <div class="save-actions">
+          <button id="btn-save-mac" class="primary-btn full">⬆ Save to Mac (01_raw_footage/)</button>
+          <button id="btn-save-phone" class="secondary-btn full">⬇ Save / Share on iPhone</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="/voice_matcher.js"></script>
+  <script src="/mobile.js"></script>
+</body>
+</html>

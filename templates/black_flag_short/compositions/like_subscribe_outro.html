@@ -1,0 +1,382 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      pointer-events: none;
+      font-family: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Positioned cleanly below captions (1175px) & above mandatory disclaimer (1680px),
+       aligned to the exact horizontal safe zone of brand_frame.html (left 72px, right 135px). */
+    #ls-card {
+      position: absolute;
+      left: 72px;
+      right: 135px;
+      top: 1368px;
+      padding: 24px 28px 26px 28px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(24, 24, 24, 0.96) 0%, rgba(33, 33, 33, 0.96) 100%);
+      border: 1.5px solid rgba(196, 159, 77, 0.42);
+      box-shadow:
+        0 22px 48px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      opacity: 0;
+      overflow: visible;
+    }
+
+    #ls-accent-bar {
+      position: absolute;
+      left: 26px;
+      right: 26px;
+      top: 0;
+      height: 4px;
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(90deg, #C49F4D 0%, #E0B060 50%, #C49F4D 100%);
+      box-shadow: 0 0 14px rgba(196, 159, 77, 0.5);
+    }
+
+    #ls-shimmer-clip {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    #ls-shimmer {
+      position: absolute;
+      top: 0;
+      left: -40%;
+      width: 36%;
+      height: 100%;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(224, 176, 96, 0.10) 48%,
+        rgba(224, 176, 96, 0.18) 52%,
+        transparent 100%
+      );
+      opacity: 0;
+    }
+
+    .ls-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    #ls-logo-wrap {
+      flex: 0 0 auto;
+      width: 82px;
+      height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #ls-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+    }
+
+    .ls-brand-info {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .ls-brand-name {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 31px;
+      letter-spacing: 0.04em;
+      color: #F8F8F8;
+      line-height: 1.08;
+      white-space: nowrap;
+    }
+
+    .ls-brand-sub {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 600;
+      font-size: 17px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #A3A3A3;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .ls-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #C49F4D;
+      display: inline-block;
+    }
+
+    .ls-divider {
+      height: 1.5px;
+      width: 100%;
+      background: linear-gradient(90deg, rgba(196, 159, 77, 0.34) 0%, rgba(255, 255, 255, 0.08) 100%);
+    }
+
+    .ls-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    #ls-btn-like {
+      position: relative;
+      flex: 1 1 0;
+      height: 70px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      color: #F8F8F8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 21px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    #ls-btn-like svg {
+      width: 28px;
+      height: 28px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    #ls-btn-sub {
+      position: relative;
+      flex: 1.38 1 0;
+      height: 70px;
+      border-radius: 12px;
+      background: #E11D2E;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 21px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 22px rgba(225, 29, 46, 0.35);
+    }
+
+    #ls-check-wrap {
+      width: 0;
+      height: 24px;
+      opacity: 0;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    #ls-check-wrap svg {
+      width: 24px;
+      height: 24px;
+      stroke: #E0B060;
+      stroke-width: 2.8;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    #ls-btn-bell {
+      position: relative;
+      flex: 0 0 70px;
+      width: 70px;
+      height: 70px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      color: #A3A3A3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #ls-btn-bell svg {
+      width: 30px;
+      height: 30px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transform-origin: 50% 18%;
+    }
+
+    .ls-ring {
+      position: absolute;
+      inset: -3px;
+      border-radius: 14px;
+      border: 2px solid #E0B060;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #ls-cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 38px;
+      height: 38px;
+      opacity: 0;
+      z-index: 20;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.6));
+    }
+
+    #ls-cursor svg {
+      width: 36px;
+      height: 36px;
+      transform-origin: 3px 3px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="like_subscribe_outro" data-width="1080" data-height="1920">
+    <div id="ls-card">
+      <div id="ls-accent-bar"></div>
+      <div id="ls-shimmer-clip">
+        <div id="ls-shimmer"></div>
+      </div>
+
+      <div class="ls-header">
+        <div id="ls-logo-wrap">
+          <img src="assets/black_flag_logo.png" alt="Black Flag Performance" />
+        </div>
+        <div class="ls-brand-info">
+          <div class="ls-brand-name">BLACK FLAG PERFORMANCE</div>
+          <div class="ls-brand-sub">
+            <span>REAL EXERCISE SCIENCE</span>
+            <span class="ls-dot"></span>
+            <span>ZERO HYPE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ls-divider"></div>
+
+      <div class="ls-actions">
+        <div id="ls-btn-like">
+          <span class="ls-ring" id="ls-ring-like"></span>
+          <svg id="ls-thumb-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 10v12" />
+            <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
+          </svg>
+          <span id="ls-like-txt">LIKE</span>
+        </div>
+
+        <div id="ls-btn-sub">
+          <span class="ls-ring" id="ls-ring-sub"></span>
+          <span id="ls-check-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+          <span id="ls-sub-txt">SUBSCRIBE</span>
+        </div>
+
+        <div id="ls-btn-bell">
+          <span class="ls-ring" id="ls-ring-bell"></span>
+          <svg id="ls-bell-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+        </div>
+      </div>
+
+      <div id="ls-cursor" aria-hidden="true">
+        <svg id="ls-cursor-svg" viewBox="0 0 24 24">
+          <path d="M4 2.5L20.5 11.2L12.6 13.4L9.2 21L4 2.5Z" fill="#F8F8F8" stroke="#181818" stroke-width="1.8" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 5.5s end-of-video Like & Subscribe outro overlay (Black Flag Performance)
+    const tl = gsap.timeline({ paused: true });
+
+    // Button anchor coordinates inside #ls-card (873px wide, 260px tall)
+    const ptStart = { x: 145, y: 270 };
+    const ptLike  = { x: 175, y: 198 };
+    const ptSub   = { x: 525, y: 198 };
+    const ptBell  = { x: 805, y: 198 };
+    const ptExit  = { x: 850, y: 268 };
+
+    // 1. Card entrance (0.00s - 0.45s) + gold shimmer sweep
+    tl.fromTo("#ls-card", { opacity: 0, y: 42, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power3.out" }, 0.0);
+    tl.fromTo("#ls-logo-wrap", { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.40, ease: "power2.out" }, 0.08);
+    tl.fromTo("#ls-shimmer", { xPercent: 0, opacity: 0 }, { xPercent: 420, opacity: 1, duration: 0.85, ease: "power2.out" }, 0.22);
+    tl.to("#ls-shimmer", { opacity: 0, duration: 0.18 }, 0.88);
+
+    // 2. Cursor enters & glides to LIKE (0.60s - 1.08s)
+    tl.set("#ls-cursor", { x: ptStart.x, y: ptStart.y, opacity: 0 }, 0.0);
+    tl.to("#ls-cursor", { opacity: 1, duration: 0.18, ease: "power2.out" }, 0.60);
+    tl.to("#ls-cursor", { x: ptLike.x, y: ptLike.y, duration: 0.48, ease: "power2.inOut" }, 0.60);
+
+    // Click LIKE (1.08s - 1.18s)
+    tl.to(["#ls-cursor-svg", "#ls-btn-like"], { scale: 0.91, duration: 0.09, ease: "power2.in" }, 1.08);
+    tl.to(["#ls-cursor-svg", "#ls-btn-like"], { scale: 1.0, duration: 0.12, ease: "power2.out" }, 1.17);
+    tl.to("#ls-btn-like", { backgroundColor: "rgba(196, 159, 77, 0.16)", borderColor: "rgba(224, 176, 96, 0.68)", color: "#E0B060", duration: 0.22 }, 1.17);
+    tl.set("#ls-thumb-svg", { fill: "#E0B060", stroke: "#E0B060" }, 1.17);
+    tl.set("#ls-like-txt", { textContent: "LIKED" }, 1.17);
+    tl.fromTo("#ls-thumb-svg", { scale: 1, rotation: 0 }, { scale: 1.24, rotation: -14, duration: 0.14, ease: "power2.out", yoyo: true, repeat: 1 }, 1.17);
+    tl.fromTo("#ls-ring-like", { opacity: 0.85, scaleX: 0.96, scaleY: 0.96 }, { opacity: 0, scaleX: 1.16, scaleY: 1.34, duration: 0.45, ease: "power2.out" }, 1.17);
+
+    // 3. Cursor glides to SUBSCRIBE (1.46s - 1.92s)
+    tl.to("#ls-cursor", { x: ptSub.x, y: ptSub.y, duration: 0.46, ease: "power2.inOut" }, 1.46);
+
+    // Click SUBSCRIBE (1.92s - 2.02s)
+    tl.to(["#ls-cursor-svg", "#ls-btn-sub"], { scale: 0.92, duration: 0.09, ease: "power2.in" }, 1.92);
+    tl.to(["#ls-cursor-svg", "#ls-btn-sub"], { scale: 1.0, duration: 0.12, ease: "power2.out" }, 2.01);
+    tl.to("#ls-btn-sub", { backgroundColor: "#272727", borderColor: "rgba(196, 159, 77, 0.55)", boxShadow: "0 6px 18px rgba(0, 0, 0, 0.35)", duration: 0.24 }, 2.01);
+    tl.set("#ls-sub-txt", { textContent: "SUBSCRIBED" }, 2.01);
+    tl.to("#ls-check-wrap", { width: 24, opacity: 1, duration: 0.22, ease: "power2.out" }, 2.01);
+    tl.fromTo("#ls-ring-sub", { opacity: 0.85, scaleX: 0.96, scaleY: 0.96 }, { opacity: 0, scaleX: 1.14, scaleY: 1.34, duration: 0.45, ease: "power2.out" }, 2.01);
+
+    // 4. Cursor glides to BELL (2.26s - 2.64s)
+    tl.to("#ls-cursor", { x: ptBell.x, y: ptBell.y, duration: 0.38, ease: "power2.inOut" }, 2.26);
+
+    // Click BELL (2.64s - 2.74s)
+    tl.to(["#ls-cursor-svg", "#ls-btn-bell"], { scale: 0.91, duration: 0.09, ease: "power2.in" }, 2.64);
+    tl.to(["#ls-cursor-svg", "#ls-btn-bell"], { scale: 1.0, duration: 0.12, ease: "power2.out" }, 2.73);
+    tl.to("#ls-btn-bell", { backgroundColor: "rgba(196, 159, 77, 0.16)", borderColor: "rgba(224, 176, 96, 0.68)", color: "#E0B060", duration: 0.22 }, 2.73);
+    tl.set("#ls-bell-svg", { fill: "#E0B060", stroke: "#E0B060" }, 2.73);
+    tl.to("#ls-bell-svg", { rotation: -16, duration: 0.09, ease: "power1.inOut" }, 2.73);
+    tl.to("#ls-bell-svg", { rotation: 13, duration: 0.11, ease: "power1.inOut" }, 2.82);
+    tl.to("#ls-bell-svg", { rotation: -9, duration: 0.10, ease: "power1.inOut" }, 2.93);
+    tl.to("#ls-bell-svg", { rotation: 5, duration: 0.09, ease: "power1.inOut" }, 3.03);
+    tl.to("#ls-bell-svg", { rotation: 0, duration: 0.09, ease: "power1.out" }, 3.12);
+    tl.fromTo("#ls-ring-bell", { opacity: 0.85, scale: 0.96 }, { opacity: 0, scale: 1.32, duration: 0.45, ease: "power2.out" }, 2.73);
+
+    // 5. Cursor glides away (2.96s - 3.30s)
+    tl.to("#ls-cursor", { x: ptExit.x, y: ptExit.y, opacity: 0, duration: 0.34, ease: "power2.in" }, 2.96);
+
+    // 6. Clean exit before final frame (5.05s - 5.45s)
+    tl.to("#ls-card", { opacity: 0, y: 28, scale: 0.98, duration: 0.40, ease: "power2.in" }, 5.05);
+
+    window.__timelines["like_subscribe_outro"] = tl;
+  </script>
+</template>

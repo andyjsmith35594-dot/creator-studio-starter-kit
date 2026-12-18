@@ -1,0 +1,95 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      font-family: "Inter", sans-serif;
+    }
+    #sp-scrim {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 760px;
+      background: linear-gradient(to top, rgba(16, 16, 18, 0.82) 0%, rgba(16, 16, 18, 0.35) 55%, rgba(16, 16, 18, 0) 100%);
+    }
+    #sp-pill {
+      position: absolute;
+      left: 84px;
+      top: 1320px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(24, 24, 24, 0.94);
+      border: 1.5px solid rgba(224, 176, 96, 0.55);
+      border-radius: 999px;
+      padding: 10px 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+    #sp-pill-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #E0B060;
+    }
+    #sp-pill-txt {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      font-size: 26px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #F8F8F8;
+    }
+    #sp-pill-accent {
+      color: #E0B060;
+    }
+    #sp-card-wrap {
+      position: absolute;
+      left: 44px;
+      right: 44px;
+      top: 1392px;
+      display: flex;
+      justify-content: center;
+    }
+    #sp-card-img {
+      width: 980px;
+      height: auto;
+      display: block;
+    }
+  </style>
+
+  <div id="root" data-composition-id="study_proof" data-width="1080" data-height="1920">
+    <div id="sp-scrim"></div>
+    <div id="sp-pill">
+      <div id="sp-pill-dot"></div>
+      <div id="sp-pill-txt"><span id="sp-pill-accent">29 STUDIES</span> · TRAINED ADULTS DIETING</div>
+    </div>
+    <div id="sp-card-wrap">
+      <img id="sp-card-img" src="assets/study_card.png" alt="Study Card" />
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Scrim fade in
+    tl.fromTo("#sp-scrim", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 0.0);
+    // PubMed study card slides up cleanly (I7ySwYfrjM4 style)
+    tl.fromTo(
+      "#sp-card-wrap",
+      { opacity: 0, y: 48, scale: 0.96 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.38, ease: "power3.out" },
+      0.04
+    );
+    // "29 studies" pill pops on the spoken word (8.44s - 4.85s = 3.59s)
+    tl.fromTo(
+      "#sp-pill",
+      { opacity: 0, y: 18, scale: 0.92 },
+      { opacity: 1, y: 0, scale: 1.0, duration: 0.28, ease: "back.out(1.6)" },
+      3.55
+    );
+    // Clean exit before "Here's what they found."
+    tl.to(["#sp-card-wrap", "#sp-pill", "#sp-scrim"], { opacity: 0, duration: 0.28, ease: "power2.in" }, 7.42);
+    window.__timelines["study_proof"] = tl;
+  </script>
+</template>

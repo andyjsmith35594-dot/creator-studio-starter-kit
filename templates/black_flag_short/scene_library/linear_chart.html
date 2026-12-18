@@ -1,0 +1,190 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      color: #F8F8F8;
+      font-family: "Inter", sans-serif;
+    }
+    #lc-stage {
+      position: absolute;
+      inset: 0;
+      background: #181818;
+    }
+    #lc-wrap {
+      position: absolute;
+      inset: 0;
+      padding: 295px 155px 500px 108px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #lc-eyebrow {
+      font-family: "Inter", sans-serif;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #E0B060;
+      margin-bottom: 14px;
+    }
+    #lc-title {
+      font-family: "Playfair Display", serif;
+      font-weight: 700;
+      font-size: 62px;
+      line-height: 1.08;
+      color: #F8F8F8;
+      text-transform: uppercase;
+    }
+    #lc-sub {
+      margin-top: 16px;
+      font-size: 28px;
+      font-weight: 500;
+      color: #B8BEC8;
+      line-height: 1.3;
+    }
+    #lc-chart-box {
+      background: #202020;
+      border: 1.5px solid #2E323A;
+      border-radius: 22px;
+      padding: 28px 24px 20px 24px;
+      margin: 18px 0;
+    }
+    #lc-chart-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    #lc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(224, 176, 96, 0.12);
+      border: 1.5px solid rgba(224, 176, 96, 0.55);
+      border-radius: 14px;
+      padding: 18px 22px;
+    }
+    #lc-badge-bar {
+      width: 6px;
+      height: 46px;
+      border-radius: 99px;
+      background: #E0B060;
+    }
+    #lc-badge-h {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 0.04em;
+      color: #E0B060;
+      text-transform: uppercase;
+    }
+    #lc-badge-p {
+      font-size: 28px;
+      color: #D8DCE2;
+      margin-top: 4px;
+    }
+    #lc-cite {
+      font-size: 20px;
+      color: #88909C;
+      letter-spacing: 0.02em;
+      margin-top: 12px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="linear_chart" data-width="1080" data-height="1920">
+    <div id="lc-stage">
+    <div id="lc-wrap">
+      <div>
+        <div id="lc-eyebrow">META-REGRESSION · 29 STUDIES</div>
+        <div id="lc-title">MORE PROTEIN =<br />LESS MUSCLE LOSS</div>
+        <div id="lc-sub">Dose-response across resistance-trained adults in a calorie deficit</div>
+      </div>
+
+      <div id="lc-chart-box">
+        <svg viewBox="0 0 840 460" width="840" height="460">
+          <defs>
+            <linearGradient id="lcGlow" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#88E0F8" />
+              <stop offset="100%" stop-color="#E0B060" />
+            </linearGradient>
+          </defs>
+          <!-- Grid lines -->
+          <line x1="90" y1="80" x2="800" y2="80" stroke="#2D3139" stroke-width="1.5" stroke-dasharray="6 8" />
+          <line x1="90" y1="180" x2="800" y2="180" stroke="#2D3139" stroke-width="1.5" stroke-dasharray="6 8" />
+          <line x1="90" y1="280" x2="800" y2="280" stroke="#2D3139" stroke-width="1.5" stroke-dasharray="6 8" />
+          <!-- Axes -->
+          <line x1="90" y1="50" x2="90" y2="380" stroke="#646C7A" stroke-width="2.5" />
+          <line x1="90" y1="380" x2="800" y2="380" stroke="#646C7A" stroke-width="2.5" />
+
+          <!-- Axis labels -->
+          <text x="90" y="32" fill="#88E0F8" font-family="Inter, sans-serif" font-size="20" font-weight="700" letter-spacing="2">FAT-FREE MASS RETAINED ↑</text>
+          <text x="445" y="438" text-anchor="middle" fill="#9CA3AF" font-family="Inter, sans-serif" font-size="20" font-weight="700" letter-spacing="2">DAILY PROTEIN INTAKE (g / kg) →</text>
+
+          <!-- Study scatter dots -->
+          <g id="lc-dots" fill="#88E0F8" opacity="0.45">
+            <circle cx="170" cy="332" r="7" />
+            <circle cx="220" cy="304" r="6" />
+            <circle cx="280" cy="296" r="8" />
+            <circle cx="340" cy="262" r="7" />
+            <circle cx="410" cy="248" r="6" />
+            <circle cx="480" cy="218" r="8" />
+            <circle cx="560" cy="196" r="7" />
+            <circle cx="640" cy="166" r="6" />
+            <circle cx="725" cy="128" r="8" />
+          </g>
+
+          <!-- Straight linear regression line -->
+          <line
+            id="lc-line"
+            x1="130"
+            y1="342"
+            x2="765"
+            y2="112"
+            stroke="url(#lcGlow)"
+            stroke-width="8"
+            stroke-linecap="round"
+            stroke-dasharray="700"
+            stroke-dashoffset="700"
+          />
+
+          <!-- End point callout -->
+          <g id="lc-end-tag">
+            <circle cx="765" cy="112" r="12" fill="#E0B060" />
+            <text x="748" y="88" text-anchor="end" fill="#E0B060" font-family="Montserrat, sans-serif" font-size="22" font-weight="900">STRAIGHT LINE</text>
+          </g>
+        </svg>
+      </div>
+
+      <div id="lc-badge">
+        <div id="lc-badge-bar"></div>
+        <div>
+          <div id="lc-badge-h">NO MAGIC NUMBER</div>
+          <div id="lc-badge-p">No sharp cutoff — steady, modest linear benefit</div>
+        </div>
+      </div>
+
+      <div id="lc-cite">Refalo, Trexler &amp; Helms · Strength &amp; Conditioning Journal · 2026</div>
+    </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Soft cross-dissolve in from face & out to next scene
+    tl.fromTo("#lc-stage", { opacity: 0 }, { opacity: 1, duration: 0.34, ease: "power2.out" }, 0.0);
+    tl.to("#lc-stage", { opacity: 0, duration: 0.28, ease: "power2.in" }, 9.28);
+    tl.fromTo("#lc-eyebrow", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }, 0.12);
+    tl.fromTo("#lc-title", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 0.12);
+    tl.fromTo("#lc-sub", { opacity: 0 }, { opacity: 1, duration: 0.28, ease: "power2.out" }, 0.28);
+    tl.fromTo("#lc-chart-box", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.35);
+    tl.fromTo("#lc-dots", { opacity: 0 }, { opacity: 0.55, duration: 0.4, ease: "power2.out" }, 0.9);
+    // Straight line draws right on "A straight line" (17.52s - 14.25s = 3.27s)
+    tl.fromTo("#lc-line", { strokeDashoffset: 700 }, { strokeDashoffset: 0, duration: 1.15, ease: "power2.inOut" }, 3.2);
+    tl.fromTo("#lc-end-tag", { opacity: 0, scale: 0.88, transformOrigin: "765px 112px" }, { opacity: 1, scale: 1, duration: 0.28, ease: "back.out(1.6)" }, 4.2);
+    // "not a magic number" badge pops at 19.36s - 14.25s = 5.11s
+    tl.fromTo("#lc-badge", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 5.08);
+    tl.fromTo("#lc-cite", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.5);
+    window.__timelines["linear_chart"] = tl;
+  </script>
+</template>
