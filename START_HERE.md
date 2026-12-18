@@ -18,15 +18,11 @@ You don't need to be a software engineer or coder to set this up. This folder al
 
 ---
 
-## Option B: Terminal Setup Wizard *(No AI Required)*
+## Option B: One-Click CLI Setup Wizard *(No AI Required)*
 
-If you prefer a quick terminal setup on macOS:
+Double-click **`Run Setup Wizard.command`** in Finder (or run `python3 setup.py` in Terminal).
 
-```bash
-python3 setup.py
-```
-
-This interactive script checks your machine, asks 8 plain-English questions about your brand, writes your brand files, installs dependencies, and generates your clickable `.command` launcher.
+This 6-step interactive wizard checks your machine, interviews you about your brand (or lets you pick a curated color/font palette), previews your Brand Constitution before making changes, rebrands the Studio app & video templates, installs dependencies, and creates your clickable `.command` launchers.
 
 ---
 

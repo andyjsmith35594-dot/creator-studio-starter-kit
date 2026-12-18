@@ -25,10 +25,8 @@ Choose whichever path you prefer:
      > *"Read `SETUP_WIZARD.md` and walk me through setting up my brand and studio step by step."*
   3. Answer the short multiple-choice questions to plug in your existing brand—or build a brand from scratch.
 
-- **Option B — Terminal Setup *(No AI Required)*:**
-  ```bash
-  python3 setup.py
-  ```
+- **Option B — One-Click CLI Setup Wizard *(No AI Required)*:**
+  Double-click **`Run Setup Wizard.command`** in Finder (or run `python3 setup.py` in Terminal) to walk through the 6-step interactive setup, rebrand the UI & templates, install dependencies, and generate your custom launcher.
 
 ### 3. Open Your Custom Studio
 Double-click your newly generated **`<Your Studio Name>.command`** launcher in Finder, drag in a raw video clip, and start editing.
