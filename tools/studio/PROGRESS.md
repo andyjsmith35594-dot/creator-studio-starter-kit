@@ -64,7 +64,7 @@
 
 ### Verification
 - `node --check` passed on `main.js`, `preload.js`, `pipeline.js`, and `renderer/app.js`.
-- Verified `pipeline.resolveHyperframesCommand()` resolved the cached local binary (`/Users/andysmith/.npm/_npx/702923228c2ce1e6/node_modules/.bin/hyperframes`).
+- Verified `pipeline.resolveHyperframesCommand()` resolved the cached local binary (`~/.npm/_npx/<hash>/node_modules/.bin/hyperframes`).
 - Verified `pipeline.getNextRenderFilename('tendon-short')` returned `tendon-short_v02.mp4`.
 - Verified `pipeline.startPreview('tendon-short')` booted HyperFrames Studio, returned HTTP `200` on `http://127.0.0.1:<port>/`, reported `running: true`, and `pipeline.stopPreview()` cleanly terminated it (`running: false`).
 

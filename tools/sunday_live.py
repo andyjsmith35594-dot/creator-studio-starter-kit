@@ -387,17 +387,16 @@ def fetch_verified_oa_papers(
 # Pre-Live & Post-Live Pipelines (1 Gemini Call Each)
 # =============================================================================
 
-PRE_LIVE_SYSTEM = f"""You are Coach Andy's Black Flag Performance Episode Prep Producer.
+PRE_LIVE_SYSTEM = f"""You are the Episode Prep Producer for this channel.
 You produce two publication-ready Markdown documents in a single JSON response:
 1. `run_of_show_md` — complete 40-minute live show run-of-show matching `live/templates/run_of_show_template.md`.
 2. `notebooklm_prompt_md` — hands-free personal prep bundle guide matching Episode 01's exact structure.
 
-Non-negotiable Black Flag Performance rules:
+Non-negotiable channel rules:
 - Never invent numbers, PMIDs, DOIs, sample sizes, or study results. Only cite facts present in the provided verified paper summaries.
 - Always include this exact mandatory disclaimer verbatim: "{MANDATORY_DISCLAIMER}"
-- Never use the word "kill" anywhere (use "clear up", "debunk", or "retire").
-- Sign written copy as Coach Andy (`— Coach Andy / Black Flag Performance`).
-- Plain-English Coach Andy voice with natural contractions (`don't`, `here's`, `you're`, `it's`).
+- Sign written copy using the creator's signature from `brand/about_me/voice.md`.
+- Plain-English conversational voice with natural contractions (`don't`, `here's`, `you're`, `it's`).
 - Write numbers as digits (`25 to 30 grams`, `2%`, `16 oz`), and include metric + imperial conversions whenever citing `g/kg`, `mL/kg`, or `°C`.
 - General education only — never prescribe individualized medical, nutrition, or training targets.
 """
@@ -415,7 +414,7 @@ POST_LIVE_SYSTEM = """You are the Black Flag Performance Post-Live Short Clip Mi
 Scan the timestamped transcript and extract 3 to 5 standalone Short clip candidates (target 30-60s each, acceptable 25-75s if tight and self-contained).
 
 Rules:
-- Use exact verbatim quotes from the transcript for `hook_line` and `verbatim_excerpt` (never rewrite Coach Andy's spoken words).
+- Use exact verbatim quotes from the transcript for `hook_line` and `verbatim_excerpt` (never rewrite the creator's spoken words).
 - Never use the word "kill".
 - Score each clip 1.0 to 10.0 (`hook_score`) based on: opening scroll-stop tension (0-3), standalone clarity (0-2.5), credibility/numbers (0-2.5), practical takeaway/exit potential (0-2).
 - Return strictly valid JSON matching the schema.

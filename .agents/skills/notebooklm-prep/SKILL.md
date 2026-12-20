@@ -1,11 +1,11 @@
 ---
 name: notebooklm-prep
-description: Build and upload a hands-free NotebookLM prep bundle for any Black Flag Performance long-form video, Short, or Weekly Live episode. Collects the script/run-of-show, copies local study PDFs, fetches open-access PMC full text or PubMed abstracts for cited PMIDs, writes a custom nuances & counterarguments Audio Overview prompt, and uploads everything to Google Drive (converting Markdown to Google Docs for 1-click NotebookLM import). Use when the creator asks for a NotebookLM prep bundle, hands-free audio prep, or pre-filming study prep.
+description: Build and upload a hands-free NotebookLM prep bundle for any long-form video, Short, or Weekly Live episode. Collects the script/run-of-show, copies local study PDFs, fetches open-access PMC full text or PubMed abstracts for cited PMIDs, writes a custom nuances & counterarguments Audio Overview prompt, and uploads everything to Google Drive (converting Markdown to Google Docs for 1-click NotebookLM import). Use when the creator asks for a NotebookLM prep bundle, hands-free audio prep, or pre-filming study prep.
 ---
 
 # NotebookLM Hands-Free Prep Skill
 
-Build a complete, verified **NotebookLM prep bundle** so **Coach Andy** can internalize study nuances, methodological caveats, and likely viewer/live-chat counterarguments hands-free (while lifting, walking, or driving) before filming or going live.
+Build a complete, verified **NotebookLM prep bundle** so the creator can internalize study nuances, methodological caveats, and likely viewer/live-chat counterarguments hands-free (while lifting, walking, or driving) before filming or going live.
 
 > **Non-Negotiable Rule:** NotebookLM Audio Overviews are **strictly for personal hands-free prep** — never published as AI audio.
 
@@ -16,8 +16,8 @@ Build a complete, verified **NotebookLM prep bundle** so **Coach Andy** can inte
    - Primary script: `SCRIPT.md` (or `run_of_show.md` for Weekly Lives)
    - Audit & citations: `EDIT_NOTES.md`
    - Local PDFs: `assets_inbox/` (or existing PDFs in the episode folder)
-2. Read `brand/about_me/voice.md` to honor Black Flag Performance guardrails (zero invented stats, general education scope only, never use the word `"kill"`, mandatory disclaimer awareness).
-3. Check Google Drive sign-in via `list_plugin_accounts` (use the `blackflagperformanceal@gmail.com` account; default for `gdrive`, or prefix with `AGY_ACCOUNT=blackflagperformanceal@gmail.com`).
+2. Read `brand/about_me/voice.md` to honor the creator's brand guardrails (zero invented stats, scope rules, mandatory disclaimer awareness).
+3. Check Google Drive sign-in via `list_plugin_accounts` (use the creator's connected `gdrive` account).
 
 ---
 
@@ -41,7 +41,7 @@ Create `<project_dir>/notebooklm_prep/` and populate numbered sources (`00_` thr
 
 ## 3. Write `NOTEBOOKLM_AUDIO_OVERVIEW_PROMPT.md`
 
-Save `<project_dir>/notebooklm_prep/NOTEBOOKLM_AUDIO_OVERVIEW_PROMPT.md` following the Black Flag Performance benchmark (`live/ep01_protein/notebooklm_prep/NOTEBOOKLM_AUDIO_OVERVIEW_PROMPT.md`):
+Save `<project_dir>/notebooklm_prep/NOTEBOOKLM_AUDIO_OVERVIEW_PROMPT.md`:
 
 - **Header:** Episode/video title, format (`16:9` Long-Form / Weekly Live / Short), and the personal-prep-only rule.
 - **Sources Included:** Numbered list of every file (`00_` through `0N_`) with `Author et al., Journal (Year) · PMID` and source type (PDF / Full PMC text / PubMed abstract).
@@ -49,11 +49,10 @@ Save `<project_dir>/notebooklm_prep/NOTEBOOKLM_AUDIO_OVERVIEW_PROMPT.md` followi
 - **Copy-Paste Custom Prompt — Deep-Dive Prep (Lifting / Walking / Driving):**
   1. Plain-English physiology/mechanism breakdown (how to explain complex terms cleanly on camera without sounding like a textbook).
   2. Reconciling numbers & findings across all attached studies (where they agree, where protocols or populations differ).
-  3. Statistical & methodological caveats Coach Andy must hold cleanly (sample size, population limits, observational vs. RCT, what NOT to overclaim).
+  3. Statistical & methodological caveats the creator must hold cleanly (sample size, population limits, observational vs. RCT, what NOT to overclaim).
   4. Likely YouTube comment / live-chat pushback and edge cases, strictly within general education (no medical or individual prescriptions).
 - **Optional 2nd Prompt — Pre-Filming / Pre-Live Q&A Sparring (5–10 Min):**
-  - Skeptical viewer grilling Coach Andy on 6–8 tough follow-up questions using **only** the attached papers, staying within general education and respecting the mandatory disclaimer:
-    `"General education only, not medical, nutrition, or individual training advice. Talk to your doctor with health questions."`
+  - Skeptical viewer grilling the creator on 6–8 tough follow-up questions using **only** the attached papers, staying within general education and respecting any mandatory disclaimer in `brand/design.json`.
 
 ---
 
@@ -61,7 +60,7 @@ Save `<project_dir>/notebooklm_prep/NOTEBOOKLM_AUDIO_OVERVIEW_PROMPT.md` followi
 
 Use the `gdrive` CLI (see `gdrive` skill):
 
-1. Locate the parent **`NotebookLM Prep`** folder on `blackflagperformanceal@gmail.com` (`gdrive readonly search --name-contains "NotebookLM Prep"` — existing ID: `1qadA9YU1CpGyTU3S6BeJLJ0fsxuAWu9T`).
+1. Locate (or create) a parent **`NotebookLM Prep`** folder on the creator's Google Drive (`gdrive readonly search --name-contains "NotebookLM Prep"`).
 2. Create a clean subfolder inside it:
    - Long-form / Short: `gdrive mutate mkdir "Long-Form - <Topic> (NotebookLM Prep)" --parent <PARENT_ID>`
    - Weekly Live: `gdrive mutate mkdir "Episode XX - <Topic> (NotebookLM Prep)" --parent <PARENT_ID>`
@@ -74,8 +73,8 @@ Use the `gdrive` CLI (see `gdrive` skill):
 
 ---
 
-## 5. Handoff to Coach Andy
+## 5. Handoff to Creator
 Return:
-- Clickable **Google Drive folder link** (`blackflagperformanceal@gmail.com`)
+- Clickable **Google Drive folder link**
 - Clickable links to every local file staged in `notebooklm_prep/` (noting PDF vs. PMC full text vs. PubMed abstract)
 - The 3-step NotebookLM import instructions pointing directly to `NOTEBOOKLM_AUDIO_OVERVIEW_PROMPT.md`

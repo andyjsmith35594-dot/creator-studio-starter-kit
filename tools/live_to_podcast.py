@@ -79,8 +79,8 @@ def main() -> int:
 
     cmd += [
         "-metadata", f"title={args.title}",
-        "-metadata", "artist=Coach Andy",
-        "-metadata", "album=Black Flag Performance",
+        "-metadata", "artist=Creator",
+        "-metadata", "album=Creator Studio",
         "-metadata", "genre=Podcast",
         "-metadata", "comment=General education only, not medical, nutrition, or individual training advice. Talk to your doctor with health questions.",
         str(out_path),

@@ -445,8 +445,8 @@ def upload_prep_to_gdrive(
     prep_dir: str,
     folder_name: str,
     parent_path: str = "YouTube Live/NotebookLM Prep",
-    share_email: str = "andy.j.smith35594@gmail.com",
-    account: str = "blackflagperformanceal@gmail.com",
+    share_email: str = "",
+    account: str = "",
 ) -> str:
     """Upload all files in `notebooklm_prep/` to a nested Google Drive folder using the `gdrive` CLI.
 
